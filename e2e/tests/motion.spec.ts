@@ -54,30 +54,38 @@ test.describe("reduced motion", () => {
   });
 });
 
-test.describe("the hero on touch devices", () => {
-  // Touch devices never get the WebGL scene, so the illustration is their
-  // permanent hero — and it has to animate, or the first thing a phone user
-  // sees is a static picture. It also has to wait until it is on screen: on a
-  // 390px viewport it sits well below the fold, and firing on load means the
-  // assembly plays where nobody is looking.
-  test("the illustration assembles, and not before it is scrolled to", async ({
+test.describe("the hero scene loads late, everywhere", () => {
+  // Phones get the real WebGL scene too, which is a quarter of a megabyte to
+  // fetch and compile. The whole bargain is that none of it happens until the
+  // visual is actually about to be looked at — on a phone the hero visual sits
+  // below the fold, so nothing is paid for while the reader is on the headline.
+  // If this ever regresses to loading on mount, mobile takes the cost twice:
+  // once on the critical path, and again for users who never scroll.
+  test("nothing is fetched until the visual is scrolled into view", async ({
     page,
     viewport,
   }) => {
-    test.skip((viewport?.width ?? 0) > 900, "desktop gets the WebGL scene instead");
+    test.skip((viewport?.width ?? 0) > 900, "the hero is above the fold on desktop");
+
+    const sceneRequests: string[] = [];
+    page.on("request", (r) => {
+      if (/chunks\/.*\.js$/.test(r.url())) sceneRequests.push(r.url());
+    });
 
     await page.goto("/");
-    await page.waitForTimeout(1800);
-    await expect(page.locator(".hero-still-play")).toHaveCount(0);
+    await page.waitForTimeout(2500);
+    await expect(page.locator("canvas")).toHaveCount(0);
 
     await page.locator("svg[role='img']").first().scrollIntoViewIfNeeded();
-    await page.waitForTimeout(600);
-    await expect(page.locator(".hero-still-play")).toHaveCount(1);
+    await expect(page.locator("canvas")).toHaveCount(1, { timeout: 15000 });
 
-    const animation = await page.evaluate(
-      () => getComputedStyle(document.querySelector(".hero-cube")!).animationName,
-    );
-    expect(animation).toContain("hero-assemble");
+    const live = await page.evaluate(() => {
+      const c = document.querySelector("canvas") as HTMLCanvasElement | null;
+      if (!c) return null;
+      return { gl: Boolean(c.getContext("webgl2") || c.getContext("webgl")), width: c.width };
+    });
+    expect(live?.gl).toBe(true);
+    expect(live?.width).toBeGreaterThan(0);
   });
 });
 

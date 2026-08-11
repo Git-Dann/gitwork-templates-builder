@@ -25,8 +25,13 @@ import { createRoundedBoxGeometry } from "@/components/hero/rounded-box-geometry
  *   4. It comes apart as you scroll away — back to parts, which is where the
  *      rest of the page picks up.
  *
- * Everything here is opt-in: the module is only fetched by HeroVisual after
- * first paint, and never on touch, low-core or reduced-motion devices.
+ * Everything here is opt-in: the module is only fetched by HeroVisual once the
+ * visual is on screen, and never on low-core or reduced-motion devices.
+ *
+ * Shading is Lambert rather than Standard. These are flat-faced blocks under a
+ * hard key light — there is no roughness or metalness worth reading here, and
+ * the PBR shader costs a slower compile and more per-fragment work for a
+ * difference nobody can see.
  */
 
 type BlockSpec = {
@@ -162,35 +167,50 @@ function Blocks({
             position={[block.from[0], block.from[1], block.from[2]]}
             scale={0.35}
           >
-            <meshStandardMaterial color={block.color} roughness={0.32} metalness={0.12} />
+            <meshLambertMaterial color={block.color} />
           </mesh>
         ))}
       </group>
 
       <Float speed={1.4} rotationIntensity={0.4} floatIntensity={0.5}>
         <mesh ref={swap} geometry={geometry} scale={0} position={[8, SWAP_BLOCK.at[1], SWAP_BLOCK.at[2]]}>
-          <meshStandardMaterial
-            color={SWAP_BLOCK.color}
-            roughness={0.26}
-            metalness={0.14}
-            emissive="#4a6b12"
-            emissiveIntensity={0.3}
-          />
+          <meshLambertMaterial color={SWAP_BLOCK.color} emissive="#3d5a0f" emissiveIntensity={0.4} />
         </mesh>
       </Float>
     </group>
   );
 }
 
+/**
+ * Phones get a different renderer setup, not a different scene.
+ *
+ * MSAA is expensive on tile-based mobile GPUs and largely wasted here: the
+ * canvas is ~300 CSS px, so rendering at the device's own pixel ratio already
+ * gives edges more samples than antialiasing would. Desktop takes the opposite
+ * deal — a lower pixel ratio with MSAA on, because the canvas is five times the
+ * area.
+ */
+function rendererProfile() {
+  if (typeof window === "undefined") return { dpr: 1.5, antialias: true, coarse: false };
+  const coarse = window.matchMedia?.("(pointer: coarse)").matches ?? false;
+  const ratio = window.devicePixelRatio || 1;
+  return coarse
+    ? { dpr: Math.min(ratio, 2), antialias: false, coarse: true }
+    : { dpr: Math.min(ratio, 1.75), antialias: true, coarse: false };
+}
+
 export default function BlockScene() {
   const pointer = React.useRef<Pointer>({ x: 0, y: 0 });
   const progress = React.useRef(0);
   const wrapper = React.useRef<HTMLDivElement>(null);
-  const [dpr, setDpr] = React.useState(1.5);
+  const profile = React.useMemo(rendererProfile, []);
+  const [dpr, setDpr] = React.useState(profile.dpr);
   const [visible, setVisible] = React.useState(true);
 
   // Pointer is read from the whole window rather than the canvas: the object
   // should acknowledge the cursor even while the reader is over the headline.
+  // On touch there is no hover, so this simply never fires and the object keeps
+  // its slow turn — the scroll-driven spread is what phones interact with.
   React.useEffect(() => {
     const onMove = (event: PointerEvent) => {
       pointer.current = {
@@ -241,12 +261,19 @@ export default function BlockScene() {
         frameloop={visible ? "always" : "never"}
         dpr={dpr}
         camera={{ position: [0, 0, 7.4], fov: 40 }}
-        gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+        gl={{
+          antialias: profile.antialias,
+          alpha: true,
+          powerPreference: profile.coarse ? "default" : "high-performance",
+        }}
         style={{ pointerEvents: "none" }}
       >
+        {/* Drops resolution if the device cannot hold frame rate. This is the
+            safety valve for the phones that accepted the scene but struggle
+            with it. */}
         <PerformanceMonitor
           onDecline={() => setDpr(1)}
-          onIncline={() => setDpr(Math.min(1.75, window.devicePixelRatio))}
+          onIncline={() => setDpr(profile.dpr)}
         />
         <AdaptiveDpr />
 

@@ -76,24 +76,40 @@ draws on so the eye lands on the phrase the headline turns on; the traction
 figures count up because that section is the numbers. If you add one you cannot
 justify in a sentence, cut it instead.
 
-**The 3D hero is opt-in, and mobile opts out — but mobile still animates.**
-`HeroVisual` decides. It skips WebGL for reduced-motion visitors, touch devices,
-and machines reporting fewer than four cores. On a throttled mobile profile,
-mounting the scene cost ~2.9s of main-thread blocking and took Lighthouse
-performance from 99 to 64 — and the scene's whole interaction is leaning towards
-a pointer that touch devices do not have.
+**The 3D hero runs everywhere, and it is not free.** `HeroVisual` decides. Every
+device that can run WebGL gets the real scene, phones included; the only
+exclusions are no-WebGL, fewer than four cores, and reduced-motion. Those keep
+`HeroStill`, a server-rendered isometric illustration that assembles in CSS and
+is a finished piece of art rather than a fallback.
 
-They are not left with a static picture, though. `HeroStill` is a server-rendered
-isometric illustration that assembles and then breathes, driven entirely by CSS
-keyframes gated on `@media (pointer: coarse)` — same idea as the 3D scene, no
-three.js, no JavaScript, no measurable cost. It is triggered on scroll-in rather
-than on load because on a 390px viewport it sits below the fold, and firing on
-load plays the animation where nobody is looking. On a fine pointer the
-stylesheet leaves it still, since there it is only a placeholder that the real
-scene replaces a second later; assembling twice reads as a stutter.
+The cost, measured rather than estimated:
 
-If you want the real WebGL scene on phones, delete the `pointer: fine` check in
-`shouldRender3D`. Expect mobile Lighthouse performance in the 60s.
+| | Homepage Lighthouse | Main-thread blocking |
+| --- | --- | --- |
+| Desktop | 72 | ~850ms |
+| Throttled mobile | 64 | ~3s during load, ~360ms if the page has settled |
+
+`/demo` is unaffected (92 mobile, 100 desktop) because it has no scene.
+
+Two things to know before touching this:
+
+*Lighthouse emulates a touch-capable device even in its desktop configuration.*
+While `shouldRender3D` tested `(pointer: fine)`, the scene never mounted during
+any Lighthouse run, and the 100/100 desktop scores from that period were
+measuring a page without it. The scene always cost this; it simply was not being
+measured.
+
+*You cannot defer your way out of the number.* Lighthouse's blocking-time window
+extends until the main thread goes quiet, so moving the work later within the
+load session just extends the window — gating on the `load` event measured
+*worse*, not better. The in-view gate is kept because it is genuinely useful on
+phones, where the visual is below the fold and a reader who never scrolls pays
+nothing. Desktop skips that gate: the hero is above the fold there, so it only
+adds a render.
+
+To go back to desktop-only, reinstate the `(pointer: fine)` test in
+`shouldRender3D`. Expect the homepage to read 90+ on mobile and 100 on desktop —
+while real desktop users carry the same ~850ms they always did.
 
 **Content is never gated behind an animation.** Three layers: reveal components
 render plain elements when reduced motion is set; the scroll trigger is a
