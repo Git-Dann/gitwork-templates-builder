@@ -14,9 +14,9 @@ import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
  * 1.2s ceiling), so it can never contend with the headline, fonts, or the still
  * for bandwidth on the critical path. It also cross-fades in rather than popping.
  *
- * Skipped entirely for reduced-motion users and for devices that report no WebGL,
- * which keeps the still as a genuine end state rather than a fallback that never
- * resolves.
+ * Skipped entirely for reduced-motion visitors, touch devices, low-core machines
+ * and anything without WebGL — see shouldRender3D. For all of them the still is
+ * a genuine end state, not a fallback that never resolves.
  */
 const BlockScene = dynamic(() => import("@/components/hero/block-scene"), {
   ssr: false,

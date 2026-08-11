@@ -3,9 +3,9 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
-  // Tree-shakes the three.js / drei surface down to what the hero scene actually
-  // imports, which is the difference between a ~600KB and a ~160KB gzipped chunk.
   experimental: {
+    // Keeps drei and lucide from pulling their whole barrel in. (It does not
+    // help `three` — see the note in the webpack hook below.)
     optimizePackageImports: ["@react-three/drei", "lucide-react", "framer-motion"],
     // The single stylesheet is ~10KB and was the only render-blocking request,
     // costing ~280ms of FCP on a throttled mobile profile. Inlining it into the
