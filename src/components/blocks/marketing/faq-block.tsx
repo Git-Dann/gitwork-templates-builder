@@ -70,7 +70,7 @@ export function FaqBlock() {
                     {faq.q}
                     <Plus
                       className={cn(
-                        "size-5 shrink-0 transition-transform duration-200 motion-reduce:transition-none",
+                        "size-5 shrink-0 transition-[rotate] duration-200 ease-out motion-reduce:transition-none",
                         isOpen && "rotate-45",
                       )}
                       aria-hidden="true"

@@ -140,6 +140,20 @@ small labels. Think before adding a fourth face.
 a fill behind ink, or large display type on the dark ground. `text-ink/60` on
 lime fails AA at 4.43; use `/75`.
 
+**Tailwind v4 moved translate, scale and rotate off `transform`.** They are
+standalone CSS properties now, and this has bitten this codebase three times:
+a keyframe animating `transform: translate(...)` composed on top of Tailwind's
+centring and threw the mobile menu into the corner, and `transition-[transform]`
+next to `hover:-translate-y-1` left the lift snapping while the shadow eased. If
+you move something with a Tailwind utility, transition or animate `translate` /
+`scale` / `rotate` — not `transform`. `e2e/tests/regressions.spec.ts` guards it.
+
+**The canvas colour is not the body colour.** `html` is ink so iOS paints ink in
+the rubber-band area past either end of the page; the page opens on the ink
+header and closes on the ink footer, so both ends are seamless. Leaving it to
+body meant overscrolling past the footer showed a cream band. Change `html`'s
+background only if the first and last sections change colour too.
+
 **Any element that scrolls needs a focus stop.** `overflow-x-auto` or
 `overflow-y-auto` on a container whose children aren't focusable leaves keyboard
 users unable to reach the hidden content. Add `tabIndex={0}` plus

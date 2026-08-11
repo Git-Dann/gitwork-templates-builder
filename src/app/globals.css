@@ -80,14 +80,19 @@
     opacity: 1;
   }
 }
+/* Scale and opacity only. Centring is Tailwind's `-translate-x-1/2
+   -translate-y-1/2`, which in v4 sets the standalone `translate` property —
+   translating again here via `transform` composes with it and threw the panel
+   to the top-left until the animation ended. `scale` and `translate` are
+   separate properties and compose correctly. */
 @keyframes panel-in {
   from {
     opacity: 0;
-    transform: translate(-50%, -48%) scale(0.97);
+    scale: 0.97;
   }
   to {
     opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
+    scale: 1;
   }
 }
 
@@ -101,6 +106,12 @@
   html {
     -webkit-text-size-adjust: 100%;
     scroll-behavior: smooth;
+    /* The canvas behind the document — what iOS paints in the rubber-band area
+       past either end of the page. Without this, body's cream propagates to the
+       canvas and overscrolling past the ink footer shows a cream band. The page
+       opens on the ink header and closes on the ink footer, so ink is seamless
+       at both ends. */
+    background-color: var(--color-ink);
   }
 
   body {

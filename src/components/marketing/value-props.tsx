@@ -57,7 +57,7 @@ export function ValueProps() {
               {/* Lift on hover: these are the only non-interactive cards on the
                   page that reward a cursor, and it keeps the grid from reading
                   as a static table of text. */}
-              <article className="group h-full rounded-3xl border-2 border-ink bg-paper p-6 transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:shadow-hard md:p-7">
+              <article className="group h-full rounded-3xl border-2 border-ink bg-paper p-6 transition-[translate,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:shadow-hard md:p-7">
                 <span
                   className={`inline-flex size-12 items-center justify-center rounded-2xl border-2 border-ink ${item.tone}`}
                 >

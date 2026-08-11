@@ -149,7 +149,7 @@ export function ProjectGridBlock() {
               <a
                 href="#"
                 onClick={(event) => event.preventDefault()}
-                className="group flex h-full flex-col overflow-hidden rounded-3xl border-2 border-ink bg-paper transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:shadow-hard"
+                className="group flex h-full flex-col overflow-hidden rounded-3xl border-2 border-ink bg-paper transition-[translate,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:shadow-hard"
               >
                 <div
                   className="relative aspect-[16/10] overflow-hidden border-b-2 border-ink"
@@ -167,7 +167,7 @@ export function ProjectGridBlock() {
                   <p className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-violet">
                     Read the case study
                     <ArrowUpRight
-                      className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      className="size-4 transition-[translate] duration-200 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                       aria-hidden="true"
                     />
                   </p>

@@ -56,7 +56,7 @@ export function KitStrip() {
             >
               Open the live demo
               <ArrowUpRight
-                className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                className="size-4 transition-[translate] duration-200 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                 aria-hidden="true"
               />
             </Link>
@@ -68,7 +68,7 @@ export function KitStrip() {
             <RevealItem as="li" key={kit.id}>
               <Link
                 href={`/demo#${kit.id}`}
-                className="group flex h-full flex-col rounded-3xl border-2 border-ink bg-paper p-5 transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:shadow-hard"
+                className="group flex h-full flex-col rounded-3xl border-2 border-ink bg-paper p-5 transition-[translate,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:shadow-hard"
               >
                 <div className={`rounded-2xl border-2 border-ink ${kit.accent} p-3`}>
                   <svg
@@ -86,7 +86,7 @@ export function KitStrip() {
                 <p className="mt-4 inline-flex items-center gap-1.5 font-mono text-[0.7rem] uppercase tracking-[0.12em] text-ink/70">
                   View blocks
                   <ArrowUpRight
-                    className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    className="size-3.5 transition-[translate] duration-200 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                     aria-hidden="true"
                   />
                 </p>

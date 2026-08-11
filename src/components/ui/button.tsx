@@ -13,7 +13,7 @@ const buttonVariants = cva(
   [
     "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-sm",
     "font-sans font-semibold tracking-tight",
-    "transition-[transform,box-shadow,background-color,color] duration-150 ease-out",
+    "transition-[translate,box-shadow,background-color,color] duration-150 ease-out",
     "disabled:pointer-events-none disabled:opacity-50",
     "[&_svg]:shrink-0",
   ].join(" "),
