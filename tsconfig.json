@@ -21,5 +21,7 @@
     }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
-  "exclude": ["node_modules"]
+  // e2e is a separate package with its own toolchain and its own tsconfig.
+  // Without this the app build typechecks Playwright config it has no deps for.
+  "exclude": ["node_modules", "e2e"]
 }
