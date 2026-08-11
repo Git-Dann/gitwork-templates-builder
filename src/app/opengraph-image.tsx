@@ -41,7 +41,7 @@ export default function OpengraphImage() {
               left: tile.left,
               width: 144,
               height: 144,
-              borderRadius: 34,
+              borderRadius: 5,
               background: tile.color,
             }}
           />
@@ -56,7 +56,7 @@ export default function OpengraphImage() {
             left: 1032,
             width: 104,
             height: 104,
-            borderRadius: 26,
+            borderRadius: 4,
             background: "#c8f250",
             opacity: 0.55,
           }}

@@ -131,7 +131,7 @@ export function ProjectGridBlock() {
                 onClick={() => setActive(filter)}
                 aria-pressed={active === filter}
                 className={cn(
-                  "rounded-full border-2 px-3.5 py-1.5 text-sm font-semibold transition-colors",
+                  "rounded-xs border-2 px-3.5 py-1.5 text-sm font-semibold transition-colors",
                   active === filter
                     ? "border-ink bg-ink text-cream"
                     : "border-ink/20 text-muted hover:border-ink hover:text-ink",

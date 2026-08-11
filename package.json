@@ -2,7 +2,7 @@
   "name": "gitwork-launch-kit",
   "version": "1.0.0",
   "private": true,
-  "description": "Marketing and live-demo site for Gitwork Launch Kit — production-ready Next.js website starters.",
+  "description": "Marketing and live-demo site for Gitwork Launch Kit \u2014 production-ready Next.js website starters.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

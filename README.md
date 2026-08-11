@@ -49,7 +49,7 @@ src/
     demo/                 gallery chrome: registry, device frame, block dialog
     hero/                 3D scene, its static twin, and the loader that picks
     marketing/            homepage sections
-    motion/               reveal + Lottie player, both reduced-motion aware
+    motion/               reveal, Lottie player, count-up — all reduced-motion aware
     site/                 header, footer, wordmark, section heading
     ui/                   shadcn-style primitives, restyled to the palette
   lib/                    tokens-adjacent helpers, kit metadata, fonts
@@ -68,6 +68,13 @@ not `md:grid-cols-2`. This is what makes the demo's mobile toggle honest — the
 blocks reflow to the width of their frame rather than the width of the window.
 If you add a block, keep to `@`-prefixed variants inside it. Gallery chrome
 outside the frame uses normal breakpoints.
+
+**Animations are on a short leash.** Each one answers a question: the hero
+assembles because the product is "parts you already have"; the header mark comes
+apart on hover because the logo is that same idea at 28px; the marker underline
+draws on so the eye lands on the phrase the headline turns on; the traction
+figures count up because that section is the numbers. If you add one you cannot
+justify in a sentence, cut it instead.
 
 **The 3D hero is opt-in, and mobile opts out.** `HeroVisual` decides. It skips
 WebGL entirely for reduced-motion visitors, for touch devices, and for machines
@@ -97,11 +104,27 @@ Change a colour token, re-run the script. `lottie-web` is aliased to its light
 build in `next.config.ts` (SVG renderer only) and is only fetched when an
 animation is near the viewport.
 
+**Nothing is round.** The whole named Tailwind radius scale is redefined in
+`globals.css` — `rounded-3xl` resolves to 4px — so components keep their
+familiar class names and the geometry stays sharp in one place. `rounded-full`
+is untouched and still means an actual circle: status dots, avatars, browser
+traffic lights. If you want a pill, you are fighting the design.
+
+**Fraunces carries every heading, and optical size is pinned per level.**
+It is a variable serif drawn to change character with size, so `h1` sets
+`opsz` 144 (fine serifs, dramatic contrast) down to `h4` at 24. Display text
+that is not a heading — big figures, pull quotes, prices — needs `.opsz-hero`,
+`.opsz-lg` or `.opsz-md`, or it inherits the 14pt drawing and looks muddy at
+40px+. Tracking is deliberately looser than a grotesque wants; a serif at
+-0.03em jams its serifs together.
+
 **Fonts are on the LCP path.** The largest element on both pages is a hero
-paragraph, so webfont bytes directly determine LCP. Bricolage deliberately does
-not request the `opsz` axis (~75KB → ~40KB) and JetBrains Mono is
-`preload: false` because it only sets small labels. Think before adding a
-fourth face.
+paragraph, so webfont bytes directly determine LCP. Requesting Fraunces' `opsz`
+axis takes it from 36KB to 66KB and costs 2–3 Lighthouse points on throttled
+mobile — a deliberate trade, because without it Fraunces is a different and much
+plainer typeface at display sizes. Dropping `axes: ["opsz"]` in `lib/fonts.ts`
+buys those points back. JetBrains Mono is `preload: false` because it only sets
+small labels. Think before adding a fourth face.
 
 **Colour pairings are contrast-checked.** Coral never carries small text — it is
 a fill behind ink, or large display type on the dark ground. `text-ink/60` on

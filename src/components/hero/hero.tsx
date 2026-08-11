@@ -7,8 +7,12 @@ import { Button } from "@/components/ui/button";
 
 const stack = ["Next.js 15", "TypeScript strict", "Tailwind", "Vercel"];
 
-/** Rough marker underline behind the emphasised phrase — hand-drawn so the page
- *  has one deliberately imperfect mark in it. */
+/**
+ * Rough marker underline behind the emphasised phrase — hand-drawn so the page
+ * has one deliberately imperfect mark in it, and drawn *on* once at load so the
+ * eye lands on the phrase the headline turns on. Pure CSS keyframes rather than
+ * a JS animation: it is above the fold and must not wait for hydration.
+ */
 function MarkerUnderline() {
   return (
     <svg
@@ -18,6 +22,7 @@ function MarkerUnderline() {
       aria-hidden="true"
     >
       <path
+        className="marker-draw"
         d="M2 11.5c48-4.2 96-6 148-5.4 44 .5 88 2.6 148 6.1"
         fill="none"
         stroke="currentColor"
@@ -50,7 +55,7 @@ export function Hero() {
             Gitwork internal product
           </Badge>
 
-          <h1 className="text-balance-tight font-display text-[2.65rem] font-extrabold leading-[0.98] sm:text-6xl lg:text-[4.4rem]">
+          <h1 className="text-balance-tight font-display text-[2.6rem] font-bold leading-[1.02] sm:text-[3.6rem] lg:text-[4.5rem]">
             Stop rebuilding{" "}
             <span className="relative inline-block whitespace-nowrap">
               the same site

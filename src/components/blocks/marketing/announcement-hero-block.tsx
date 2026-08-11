@@ -15,11 +15,11 @@ export function AnnouncementHeroBlock({ headingLevel = 1 }: { headingLevel?: Hea
   return (
     <div className="@container relative overflow-hidden bg-lime px-5 py-14 @xl:px-8 @xl:py-20">
       <div
-        className="pointer-events-none absolute -right-12 -top-16 size-52 rotate-12 rounded-[2rem] border-2 border-ink bg-coral"
+        className="pointer-events-none absolute -right-12 -top-16 size-52 rotate-12 rounded-sm border-2 border-ink bg-coral"
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute -bottom-20 -left-10 size-44 -rotate-6 rounded-[2rem] border-2 border-ink bg-violet"
+        className="pointer-events-none absolute -bottom-20 -left-10 size-44 -rotate-6 rounded-sm border-2 border-ink bg-violet"
         aria-hidden="true"
       />
 
@@ -28,7 +28,7 @@ export function AnnouncementHeroBlock({ headingLevel = 1 }: { headingLevel?: Hea
 
         <BlockHeading
           level={headingLevel}
-          className="mt-6 font-display text-[2.2rem] font-extrabold leading-[1.02] text-ink @xl:text-6xl"
+          className="mt-6 font-display text-[2.2rem] font-bold leading-[1.04] text-ink @xl:text-6xl"
         >
           Frontier: a one-day conference for people who ship.
         </BlockHeading>

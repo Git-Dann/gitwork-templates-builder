@@ -1,26 +1,28 @@
-import { Bricolage_Grotesque, Instrument_Sans, JetBrains_Mono } from "next/font/google";
+import { Fraunces, Instrument_Sans, JetBrains_Mono } from "next/font/google";
 
 /**
  * Font budget note: the LCP element on both pages is a hero paragraph, so
- * webfont bytes sit directly on the LCP path. Measured on a throttled mobile
- * profile, the three faces originally cost 136KB — the single biggest item on
- * the critical path. Two changes below cut that roughly in half.
+ * webfont bytes sit directly on the LCP path. Keep this to three faces.
  */
 
 /**
- * Display face. Bricolage has real character in its heavy weights.
+ * Display face — a high-contrast variable serif carrying every heading.
  *
- * Deliberately *not* requesting the `opsz` axis: a two-axis variable font is
- * ~75KB against ~38KB for weight alone, and the optical-size difference is
- * invisible at the sizes this site actually sets.
+ * The `opsz` axis is requested deliberately, and it is not free: it takes the
+ * file from 36KB to 66KB. Fraunces is drawn to change character with optical
+ * size — at opsz 144 the serifs sharpen and the thick/thin contrast opens right
+ * up, which is the entire reason to pick it for display. Pinned per size in
+ * globals.css. `SOFT` is left at its 0 default so terminals stay crisp rather
+ * than rounded, which is the point of the whole visual direction here.
  */
-export const bricolage = Bricolage_Grotesque({
+export const display = Fraunces({
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-bricolage",
+  variable: "--font-fraunces",
+  axes: ["opsz"],
 });
 
-/** Body face — quietly opinionated, pairs with Bricolage without competing. */
+/** Body face — quietly opinionated, and the counterweight to the serif. */
 export const instrument = Instrument_Sans({
   subsets: ["latin"],
   display: "swap",
@@ -40,4 +42,4 @@ export const jetbrains = JetBrains_Mono({
   preload: false,
 });
 
-export const fontVariables = `${bricolage.variable} ${instrument.variable} ${jetbrains.variable}`;
+export const fontVariables = `${display.variable} ${instrument.variable} ${jetbrains.variable}`;

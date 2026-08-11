@@ -21,7 +21,7 @@ export default function DemoPage() {
         <div className="shell">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 rounded-full text-sm font-medium text-cream/60 transition-colors hover:text-lime"
+            className="inline-flex items-center gap-2 rounded-xs text-sm font-medium text-cream/60 transition-colors hover:text-lime"
           >
             <ArrowLeft className="size-4" aria-hidden="true" />
             Back to Launch Kit
@@ -31,7 +31,7 @@ export default function DemoPage() {
             {blocks.length} blocks · {kits.length} kits
           </Badge>
 
-          <h1 className="mt-5 max-w-3xl font-display text-[2.3rem] font-extrabold leading-[1.02] md:text-5xl lg:text-[3.5rem]">
+          <h1 className="mt-5 max-w-3xl font-display text-[2.3rem] font-bold leading-[1.04] md:text-5xl lg:text-[3.5rem]">
             These aren’t screenshots. Click them.
           </h1>
 

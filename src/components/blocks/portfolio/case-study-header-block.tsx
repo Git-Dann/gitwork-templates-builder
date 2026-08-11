@@ -23,7 +23,7 @@ export function CaseStudyHeaderBlock({ headingLevel = 1 }: { headingLevel?: Head
 
         <BlockHeading
           level={headingLevel}
-          className="mt-6 font-display text-[2rem] font-extrabold leading-[1.04] @xl:text-5xl"
+          className="mt-6 font-display text-[2rem] font-bold leading-[1.06] @xl:text-5xl"
         >
           We cut a six-screen booking flow down to one, and no-shows fell by a third.
         </BlockHeading>
@@ -54,7 +54,7 @@ export function CaseStudyHeaderBlock({ headingLevel = 1 }: { headingLevel?: Head
               key={stat.label}
               className="rounded-2xl border border-ink-line bg-ink-soft/70 px-5 py-4"
             >
-              <p className={`font-display text-2xl font-bold ${stat.tone}`}>{stat.value}</p>
+              <p className={`opsz-md font-display text-2xl font-bold ${stat.tone}`}>{stat.value}</p>
               <p className="mt-1 font-mono text-[0.65rem] uppercase tracking-[0.1em] text-cream/50">
                 {stat.label}
               </p>

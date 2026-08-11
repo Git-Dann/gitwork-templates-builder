@@ -113,7 +113,7 @@ export function NewsletterBlock() {
                   }}
                   aria-invalid={state.status === "error"}
                   aria-describedby={state.status === "error" ? "newsletter-error" : undefined}
-                  className="min-w-0 flex-1 rounded-full border-2 border-ink bg-paper px-4 py-2.5 text-[0.95rem] placeholder:text-muted/70"
+                  className="min-w-0 flex-1 rounded-sm border-2 border-ink bg-paper px-4 py-2.5 text-[0.95rem] placeholder:text-muted/70"
                 />
                 <Button variant="primary" type="submit">
                   Subscribe

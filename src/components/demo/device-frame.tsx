@@ -39,14 +39,14 @@ export function DeviceFrame({
           // past the viewport and make the whole page scroll sideways.
           "w-full min-w-0 overflow-hidden border-2 border-ink bg-paper",
           "transition-[max-width,border-radius] duration-500 ease-out motion-reduce:transition-none",
-          isMobile ? "max-w-[390px] rounded-[2rem]" : "max-w-none rounded-2xl",
+          isMobile ? "max-w-[390px] rounded-[14px]" : "max-w-none rounded-2xl",
         )}
       >
         {isMobile ? (
           // Phone chrome: status bar with a notch cut-out.
           <div className="flex items-center justify-between border-b-2 border-ink bg-ink px-5 py-2 text-cream">
             <span className="font-mono text-[0.6rem] tracking-wide">9:41</span>
-            <span className="h-4 w-16 rounded-full bg-cream/15" aria-hidden="true" />
+            <span className="h-4 w-16 rounded-sm bg-cream/15" aria-hidden="true" />
             <span className="flex items-center gap-1" aria-hidden="true">
               <span className="h-2.5 w-4 rounded-sm border border-cream/60" />
               <span className="size-1 rounded-full bg-cream/60" />
@@ -60,7 +60,7 @@ export function DeviceFrame({
               <span className="size-2.5 rounded-full border border-ink/50 bg-lime" />
               <span className="size-2.5 rounded-full border border-ink/50 bg-sky" />
             </span>
-            <span className="flex-1 truncate rounded-full border border-ink/15 bg-paper px-3 py-1 font-mono text-[0.65rem] text-muted">
+            <span className="flex-1 truncate rounded-xs border border-ink/15 bg-paper px-3 py-1 font-mono text-[0.65rem] text-muted">
               launchkit.gitwork.co.uk/blocks/{label}
             </span>
           </div>

@@ -72,7 +72,7 @@ export function PricingBlock() {
         <div
           role="group"
           aria-label="Billing period"
-          className="mx-auto mt-8 flex w-fit items-center gap-1 rounded-full border-2 border-ink bg-paper p-1.5"
+          className="mx-auto mt-8 flex w-fit items-center gap-1 rounded-sm border-2 border-ink bg-paper p-1"
         >
           {(
             [
@@ -86,7 +86,7 @@ export function PricingBlock() {
               onClick={() => setAnnual(option.value)}
               aria-pressed={annual === option.value}
               className={cn(
-                "rounded-full px-4 py-1.5 text-sm font-semibold transition-colors",
+                "rounded-xs px-4 py-1.5 text-sm font-semibold transition-colors",
                 annual === option.value ? "bg-ink text-cream" : "text-muted hover:text-ink",
               )}
             >
@@ -117,7 +117,7 @@ export function PricingBlock() {
                 <p className="mt-3 text-sm leading-relaxed text-ink/70">{tier.blurb}</p>
 
                 <p className="mt-6 flex items-baseline gap-1.5">
-                  <span className="font-display text-4xl font-extrabold tracking-tight">
+                  <span className="opsz-lg font-display text-4xl font-bold tracking-[-0.02em]">
                     £{annual ? tier.annual : tier.monthly}
                   </span>
                   <span className="text-sm text-ink/75">/ month</span>

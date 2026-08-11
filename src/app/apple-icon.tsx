@@ -36,7 +36,7 @@ export default function AppleIcon() {
               left: tile.left,
               width: 58,
               height: 58,
-              borderRadius: 16,
+              borderRadius: 3,
               background: tile.color,
             }}
           />

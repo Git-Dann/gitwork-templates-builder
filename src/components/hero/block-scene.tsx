@@ -10,32 +10,65 @@ import { createRoundedBoxGeometry } from "@/components/hero/rounded-box-geometry
 
 /**
  * The hero object: eight blocks that make up one cube, plus a ninth sitting
- * outside it. That is the product in one image — a fixed set of parts, one of
- * which is the piece you swap for the client. It slowly turns so you read it as
- * an object, leans towards the pointer so it feels responsive, and comes apart
- * as you scroll away from the hero.
+ * outside it — a fixed set of parts, one of which is the piece you swap for the
+ * client.
  *
- * Everything here is opt-in: the module is only ever fetched by HeroVisual after
- * first paint, and never for reduced-motion visitors.
+ * Four things move, each for a reason:
+ *
+ *   1. On load the blocks fly in from outside the frame and lock together. The
+ *      product's whole pitch is "assembled from parts you already have", and
+ *      watching it happen says that faster than the headline does. It runs once.
+ *   2. It turns slowly, so you read it as an object rather than a picture.
+ *   3. It leans towards the pointer, and each block leans by a slightly
+ *      different amount, which is what gives the cluster depth instead of
+ *      looking like a flat sprite being rotated.
+ *   4. It comes apart as you scroll away — back to parts, which is where the
+ *      rest of the page picks up.
+ *
+ * Everything here is opt-in: the module is only fetched by HeroVisual after
+ * first paint, and never on touch, low-core or reduced-motion devices.
  */
 
-const ASSEMBLED = [
-  { at: [-0.62, -0.62, -0.62], color: "#6c4cf2", scale: 1 },
-  { at: [0.62, -0.62, -0.62], color: "#3fc6e8", scale: 1 },
-  { at: [-0.62, 0.62, -0.62], color: "#f2ebdf", scale: 1 },
-  { at: [0.62, 0.62, -0.62], color: "#ff5a3c", scale: 1 },
-  { at: [-0.62, -0.62, 0.62], color: "#c8f250", scale: 1 },
-  { at: [0.62, -0.62, 0.62], color: "#2a2233", scale: 1 },
-  { at: [-0.62, 0.62, 0.62], color: "#ff5a3c", scale: 1 },
-  { at: [0.62, 0.62, 0.62], color: "#3fc6e8", scale: 1 },
-] as const;
+type BlockSpec = {
+  /** Final position in the assembled cube. */
+  at: readonly [number, number, number];
+  /** Where it flies in from. Deliberately hand-placed, not random. */
+  from: readonly [number, number, number];
+  color: string;
+  /** Pointer-parallax multiplier — varies per block to build depth. */
+  depth: number;
+};
+
+const GAP = 0.62;
+
+const ASSEMBLED: BlockSpec[] = [
+  { at: [-GAP, -GAP, -GAP], from: [-6.5, -3.2, -5], color: "#6c4cf2", depth: 0.5 },
+  { at: [GAP, -GAP, -GAP], from: [6.2, -4.4, -4.4], color: "#3fc6e8", depth: 0.45 },
+  { at: [-GAP, GAP, -GAP], from: [-5.4, 5.2, -4], color: "#f2ebdf", depth: 0.55 },
+  { at: [GAP, GAP, -GAP], from: [5.8, 5.6, -5.2], color: "#ff5a3c", depth: 0.5 },
+  { at: [-GAP, -GAP, GAP], from: [-7.2, -1.4, 4.6], color: "#c8f250", depth: 1 },
+  { at: [GAP, -GAP, GAP], from: [4.6, -6, 4.2], color: "#2a2233", depth: 0.95 },
+  { at: [-GAP, GAP, GAP], from: [-4.2, 6.4, 3.8], color: "#ff5a3c", depth: 1.05 },
+  { at: [GAP, GAP, GAP], from: [7, 3.4, 4.4], color: "#3fc6e8", depth: 1 },
+];
 
 /** The odd one out — the block being swapped in. */
-const SWAP_BLOCK = { at: [2.35, 0.95, 0.35], color: "#c8f250", scale: 0.82 } as const;
+const SWAP_BLOCK = { at: [1.95, 1.05, 0.35] as const, color: "#c8f250", scale: 0.8 };
+
+/** Assembly timing, in seconds. */
+const FLY_IN = { duration: 1.15, stagger: 0.075 };
+
+const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
 
 type Pointer = { x: number; y: number };
 
-function Blocks({ pointer, progress }: { pointer: React.RefObject<Pointer>; progress: React.RefObject<number> }) {
+function Blocks({
+  pointer,
+  progress,
+}: {
+  pointer: React.RefObject<Pointer>;
+  progress: React.RefObject<number>;
+}) {
   // Two nested groups on purpose: the outer one carries the pointer lean (an
   // absolute, lerped target) and the inner one carries the continuous spin (an
   // accumulating value). Mixing both on one group makes the lean feed back into
@@ -43,49 +76,81 @@ function Blocks({ pointer, progress }: { pointer: React.RefObject<Pointer>; prog
   const tilt = React.useRef<Group>(null);
   const spin = React.useRef<Group>(null);
   const swap = React.useRef<Mesh>(null);
-  const geometry = React.useMemo(() => createRoundedBoxGeometry({ size: 1.15, cornerRadius: 0.26 }), []);
 
+  // A near-square box. The bevel is small enough to catch a highlight on the
+  // edge without reading as a rounded corner — matching the rest of the UI.
+  const geometry = React.useMemo(
+    () => createRoundedBoxGeometry({ size: 1.15, cornerRadius: 0.05, bevel: 0.02 }),
+    [],
+  );
   React.useEffect(() => () => geometry.dispose(), [geometry]);
 
-  const basis = React.useMemo(() => ASSEMBLED.map((b) => new Vector3(...b.at)), []);
+  const target = React.useMemo(() => ASSEMBLED.map((b) => new Vector3(...b.at)), []);
+  const origin = React.useMemo(() => ASSEMBLED.map((b) => new Vector3(...b.from)), []);
   const meshes = React.useRef<(Mesh | null)[]>([]);
+  const start = React.useRef<number | null>(null);
 
   useFrame((state, delta) => {
     const p = pointer.current;
     const scrolled = progress.current;
+    start.current ??= state.clock.elapsedTime;
+    const since = state.clock.elapsedTime - start.current;
 
-    // Pointer lean — lerped so a fast mouse flick doesn't snap the object.
     if (tilt.current) {
-      tilt.current.rotation.x = MathUtils.lerp(tilt.current.rotation.x, -0.18 + p.y * 0.28, 0.05);
-      tilt.current.rotation.y = MathUtils.lerp(tilt.current.rotation.y, p.x * 0.38, 0.05);
-      tilt.current.rotation.z = MathUtils.lerp(tilt.current.rotation.z, p.x * -0.06, 0.05);
+      tilt.current.rotation.x = MathUtils.lerp(tilt.current.rotation.x, -0.18 + p.y * 0.26, 0.05);
+      tilt.current.rotation.y = MathUtils.lerp(tilt.current.rotation.y, p.x * 0.34, 0.05);
+      tilt.current.rotation.z = MathUtils.lerp(tilt.current.rotation.z, p.x * -0.05, 0.05);
     }
 
-    // Continuous slow turn, so it reads as an object rather than a picture.
-    if (spin.current) spin.current.rotation.y += delta * 0.16;
+    // The spin eases up as the assembly finishes rather than starting at full
+    // speed, so the two motions don't fight each other on load.
+    if (spin.current) {
+      const settled = Math.min(since / (FLY_IN.duration + 0.6), 1);
+      spin.current.rotation.y += delta * 0.17 * settled;
+    }
 
-    // Blocks drift apart on scroll: assembled at rest, coming apart as the
-    // reader leaves the hero.
-    const spread = 1 + scrolled * 1.25;
-    for (let i = 0; i < basis.length; i += 1) {
+    const spread = 1 + scrolled * 1.35;
+
+    for (let i = 0; i < target.length; i += 1) {
       const mesh = meshes.current[i];
       if (!mesh) continue;
-      mesh.position.set(basis[i].x * spread, basis[i].y * spread, basis[i].z * spread);
-      mesh.rotation.y = scrolled * (i % 2 === 0 ? 0.5 : -0.5);
+
+      const t = MathUtils.clamp((since - i * FLY_IN.stagger) / FLY_IN.duration, 0, 1);
+      const e = easeOutCubic(t);
+      const spec = ASSEMBLED[i];
+
+      // Where the block belongs right now: its slot, pushed outwards by scroll,
+      // nudged by the pointer according to its depth layer.
+      const tx = target[i].x * spread + p.x * 0.16 * spec.depth;
+      const ty = target[i].y * spread + p.y * 0.16 * spec.depth;
+      const tz = target[i].z * spread;
+
+      mesh.position.set(
+        MathUtils.lerp(origin[i].x, tx, e),
+        MathUtils.lerp(origin[i].y, ty, e),
+        MathUtils.lerp(origin[i].z, tz, e),
+      );
+
+      // Tumble on the way in, then hold the scroll-driven rotation.
+      const tumble = (1 - e) * (i % 2 === 0 ? 2.4 : -2.1);
+      mesh.rotation.set(tumble * 0.6, tumble, tumble * 0.35 + scrolled * (i % 2 ? -0.5 : 0.5));
+      mesh.scale.setScalar(0.35 + 0.65 * e);
     }
 
-    // The swap block eases in towards the empty slot as you scroll, then away.
     if (swap.current) {
       const t = state.clock.elapsedTime;
-      swap.current.position.x = SWAP_BLOCK.at[0] - scrolled * 0.5;
+      const in9 = MathUtils.clamp((since - 8 * FLY_IN.stagger) / FLY_IN.duration, 0, 1);
+      const e = easeOutCubic(in9);
+      swap.current.position.x = MathUtils.lerp(8, SWAP_BLOCK.at[0] - scrolled * 0.5, e);
       swap.current.position.y = SWAP_BLOCK.at[1] + Math.sin(t * 0.7) * 0.12;
-      swap.current.rotation.y = t * 0.35;
-      swap.current.rotation.x = Math.sin(t * 0.5) * 0.2;
+      swap.current.rotation.y = t * 0.4;
+      swap.current.rotation.x = Math.sin(t * 0.5) * 0.22;
+      swap.current.scale.setScalar(SWAP_BLOCK.scale * e);
     }
   });
 
   return (
-    <group ref={tilt} scale={1.02}>
+    <group ref={tilt} scale={1.02} position={[-0.35, 0, 0]}>
       <group ref={spin}>
         {ASSEMBLED.map((block, i) => (
           <mesh
@@ -94,26 +159,22 @@ function Blocks({ pointer, progress }: { pointer: React.RefObject<Pointer>; prog
               meshes.current[i] = node;
             }}
             geometry={geometry}
-            position={[block.at[0], block.at[1], block.at[2]]}
+            position={[block.from[0], block.from[1], block.from[2]]}
+            scale={0.35}
           >
-            <meshStandardMaterial color={block.color} roughness={0.38} metalness={0.06} />
+            <meshStandardMaterial color={block.color} roughness={0.32} metalness={0.12} />
           </mesh>
         ))}
       </group>
 
       <Float speed={1.4} rotationIntensity={0.4} floatIntensity={0.5}>
-        <mesh
-          ref={swap}
-          geometry={geometry}
-          scale={SWAP_BLOCK.scale}
-          position={[SWAP_BLOCK.at[0], SWAP_BLOCK.at[1], SWAP_BLOCK.at[2]]}
-        >
+        <mesh ref={swap} geometry={geometry} scale={0} position={[8, SWAP_BLOCK.at[1], SWAP_BLOCK.at[2]]}>
           <meshStandardMaterial
             color={SWAP_BLOCK.color}
-            roughness={0.3}
-            metalness={0.08}
+            roughness={0.26}
+            metalness={0.14}
             emissive="#4a6b12"
-            emissiveIntensity={0.25}
+            emissiveIntensity={0.3}
           />
         </mesh>
       </Float>
@@ -165,9 +226,10 @@ export default function BlockScene() {
   React.useEffect(() => {
     const node = wrapper.current;
     if (!node || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver((entries) => setVisible(entries[0]?.isIntersecting ?? true), {
-      threshold: 0,
-    });
+    const observer = new IntersectionObserver(
+      (entries) => setVisible(entries[0]?.isIntersecting ?? true),
+      { threshold: 0 },
+    );
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
@@ -178,7 +240,7 @@ export default function BlockScene() {
         // 'never' while off screen: no GPU work for a hero nobody is looking at.
         frameloop={visible ? "always" : "never"}
         dpr={dpr}
-        camera={{ position: [0, 0, 6.6], fov: 40 }}
+        camera={{ position: [0, 0, 7.4], fov: 40 }}
         gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
         style={{ pointerEvents: "none" }}
       >
@@ -188,9 +250,14 @@ export default function BlockScene() {
         />
         <AdaptiveDpr />
 
-        <ambientLight intensity={0.62} />
-        <directionalLight position={[4.5, 6, 5]} intensity={2.1} />
-        <pointLight position={[-5, -2.5, 3]} intensity={22} distance={14} color="#ff5a3c" />
+        {/* Low ambient and a hard key light: flat corners need a strong
+            light/shadow split to read as solid. The two coloured points pick the
+            palette back up in the shadows, and the lime rim from behind catches
+            the top edges so the silhouette doesn't dissolve into the ink. */}
+        <ambientLight intensity={0.42} />
+        <directionalLight position={[4.5, 6, 5]} intensity={2.6} />
+        <directionalLight position={[-2, 4, -6]} intensity={1.5} color="#c8f250" />
+        <pointLight position={[-5, -2.5, 3]} intensity={24} distance={14} color="#ff5a3c" />
         <pointLight position={[4, -3.5, -2]} intensity={18} distance={14} color="#6c4cf2" />
 
         <Blocks pointer={pointer} progress={progress} />

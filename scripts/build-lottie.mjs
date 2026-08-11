@@ -1,6 +1,10 @@
 /**
  * Authors the site's Lottie animations as plain Lottie JSON.
  *
+ * Corner radii here are deliberately tiny (1–3 on a 120 canvas) to match the
+ * sharpened UI. The one exception is the success disc, which is a circle by
+ * intent rather than a rounded rectangle.
+ *
  * Why a script rather than four checked-in blobs from a stock library: these are
  * tiny (1–3KB each), they use the exact Launch Kit palette, and when the palette
  * moves the animations move with it. Run `node scripts/build-lottie.mjs` after
@@ -102,7 +106,7 @@ function buildPick() {
       nm: `block-${i}`,
       op: OP,
       p: val([xs[i], 68, 0]),
-      shapes: [roundedRect({ size: [30, 30], radius: 9, color: val(C[tone]) })],
+      shapes: [roundedRect({ size: [30, 30], radius: 2, color: val(C[tone]) })],
     }),
   );
 
@@ -123,7 +127,7 @@ function buildPick() {
       ],
       EASE_OUT,
     ),
-    shapes: [roundedRect({ size: [46, 46], radius: 15, color: val(C.lime) })],
+    shapes: [roundedRect({ size: [46, 46], radius: 3, color: val(C.lime) })],
   });
 
   // Small ink dot rides above the marker so the eye has something to track.
@@ -143,7 +147,7 @@ function buildPick() {
       ],
       EASE_OUT,
     ),
-    shapes: [roundedRect({ size: [12, 12], radius: 6, color: val(C.lime) })],
+    shapes: [roundedRect({ size: [12, 12], radius: 2, color: val(C.lime) })],
   });
 
   return doc({ nm: "pick", op: OP, layers: [dot, marker, ...blocks] });
@@ -170,7 +174,7 @@ function buildCustomise() {
         ty: "gr",
         nm: "swatch-group",
         it: [
-          { ty: "rc", d: 1, s: val([58, 58]), p: val([0, 0]), r: val(17), nm: "rect" },
+          { ty: "rc", d: 1, s: val([58, 58]), p: val([0, 0]), r: val(3), nm: "rect" },
           {
             ty: "fl",
             c: anim(
@@ -207,7 +211,7 @@ function buildCustomise() {
     nm: "track",
     op: OP,
     p: val([60, 96, 0]),
-    shapes: [roundedRect({ size: [84, 8], radius: 4, color: val(C.cream), groupTransform: { o: val(28) } })],
+    shapes: [roundedRect({ size: [84, 8], radius: 1, color: val(C.cream), groupTransform: { o: val(28) } })],
   });
 
   const handle = shapeLayer({
@@ -223,7 +227,7 @@ function buildCustomise() {
       ],
       EASE_IN_OUT,
     ),
-    shapes: [roundedRect({ size: [22, 22], radius: 11, color: val(C.cream) })],
+    shapes: [roundedRect({ size: [22, 22], radius: 2, color: val(C.cream) })],
   });
 
   return doc({ nm: "customise", op: OP, layers: [handle, track, swatch] });
@@ -258,14 +262,14 @@ function buildDeploy() {
         ],
         EASE_OUT,
       ),
-      shapes: [roundedRect({ size: [28, 28], radius: 9, color: val(C[tone]) })],
+      shapes: [roundedRect({ size: [28, 28], radius: 2, color: val(C[tone]) })],
     });
 
   const baseline = shapeLayer({
     nm: "baseline",
     op: OP,
     p: val([60, 106, 0]),
-    shapes: [roundedRect({ size: [92, 8], radius: 4, color: val(C.cream) })],
+    shapes: [roundedRect({ size: [92, 8], radius: 1, color: val(C.cream) })],
   });
 
   return doc({

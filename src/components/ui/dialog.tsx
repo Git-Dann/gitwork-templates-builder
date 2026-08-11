@@ -47,7 +47,7 @@ export const DialogContent = React.forwardRef<
         {children}
         <DialogPrimitive.Close
           className={cn(
-            "absolute right-4 top-4 inline-flex size-9 items-center justify-center rounded-full",
+            "absolute right-4 top-4 inline-flex size-9 items-center justify-center rounded-sm",
             "border-2 border-ink bg-paper text-ink transition-colors hover:bg-lime",
           )}
         >

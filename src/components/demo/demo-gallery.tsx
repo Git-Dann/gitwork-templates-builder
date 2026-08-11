@@ -93,7 +93,7 @@ export function DemoGallery() {
           <div
             role="group"
             aria-label="Preview width"
-            className="inline-flex w-fit items-center gap-1 rounded-full border-2 border-ink bg-paper p-1.5"
+            className="inline-flex w-fit items-center gap-1 rounded-sm border-2 border-ink bg-paper p-1"
           >
             {(
               [
@@ -107,7 +107,7 @@ export function DemoGallery() {
                 onClick={() => setDevice(option.value)}
                 aria-pressed={device === option.value}
                 className={cn(
-                  "inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors",
+                  "inline-flex items-center gap-2 rounded-xs px-3.5 py-1.5 text-sm font-semibold transition-colors",
                   device === option.value ? "bg-ink text-cream" : "text-muted hover:text-ink",
                 )}
               >

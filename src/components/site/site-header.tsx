@@ -14,6 +14,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { AnimatedMark } from "@/components/site/animated-mark";
 import { Wordmark } from "@/components/site/wordmark";
 import { nav } from "@/lib/site";
 
@@ -31,8 +32,8 @@ export function SiteHeader() {
         {/* No aria-label: the visible wordmark is the accessible name. An
             aria-label here has to contain the visible text exactly, and the
             non-breaking space in "Launch Kit" made them mismatch. */}
-        <Link href="/" className="rounded-lg">
-          <Wordmark />
+        <Link href="/" className="group rounded-sm">
+          <Wordmark mark={<AnimatedMark className="text-cream" />} />
         </Link>
 
         <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
@@ -40,7 +41,7 @@ export function SiteHeader() {
             <Link
               key={item.href}
               href={item.href}
-              className="rounded-full px-4 py-2 text-sm font-medium text-cream/75 transition-colors hover:bg-cream/10 hover:text-cream"
+              className="rounded-xs px-4 py-2 text-sm font-medium text-cream/75 transition-colors hover:bg-cream/10 hover:text-cream"
             >
               {item.label}
             </Link>

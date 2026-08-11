@@ -30,7 +30,7 @@ export function AvailabilityBlock() {
       <div className="mx-auto grid max-w-4xl gap-10 @3xl:grid-cols-[1.15fr_0.85fr]">
         <div>
           <span
-            className={`inline-flex items-center gap-2 rounded-full border-2 border-ink px-3.5 py-1.5 font-mono text-[0.7rem] uppercase tracking-[0.12em] ${
+            className={`inline-flex items-center gap-2 rounded-xs border-2 border-ink px-3.5 py-1.5 font-mono text-[0.7rem] uppercase tracking-[0.12em] ${
               availability.open ? "bg-lime text-ink" : "bg-cream-deep text-muted"
             }`}
           >

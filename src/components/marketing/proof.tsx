@@ -1,5 +1,6 @@
 import { Quote } from "lucide-react";
 
+import { CountUp } from "@/components/motion/count-up";
 import { Reveal, RevealGroup, RevealItem } from "@/components/motion/reveal";
 import { Badge } from "@/components/ui/badge";
 import { SectionHeading } from "@/components/site/section-heading";
@@ -13,10 +14,15 @@ import { cn } from "@/lib/utils";
  * before this page is used in a client-facing pitch.
  */
 const stats = [
-  { value: "14", label: "client sites launched", note: "since Q1" },
-  { value: "3", label: "kits in rotation", note: "SaaS · Portfolio · Marketing" },
-  { value: "4 days", label: "median time to first preview", note: "brief to shareable URL" },
-  { value: "96", label: "average Lighthouse performance", note: "across launched sites" },
+  { count: 14, suffix: "", label: "client sites launched", note: "since Q1" },
+  { count: 3, suffix: "", label: "kits in rotation", note: "SaaS · Portfolio · Marketing" },
+  {
+    count: 4,
+    suffix: " days",
+    label: "median time to first preview",
+    note: "brief to shareable URL",
+  },
+  { count: 96, suffix: "", label: "average Lighthouse performance", note: "across launched sites" },
 ];
 
 const clients = [
@@ -68,8 +74,8 @@ export function Proof() {
           {stats.map((stat) => (
             <RevealItem as="li" key={stat.label}>
               <div className="h-full rounded-3xl border-2 border-ink bg-paper p-6">
-                <p className="font-display text-[2.75rem] font-extrabold leading-none tracking-tight">
-                  {stat.value}
+                <p className="opsz-hero font-display text-[2.9rem] font-bold leading-none tracking-[-0.02em]">
+                  <CountUp value={stat.count} suffix={stat.suffix} />
                 </p>
                 <p className="mt-3 text-[0.95rem] font-semibold leading-snug">{stat.label}</p>
                 <p className="mt-1.5 font-mono text-[0.7rem] uppercase tracking-[0.12em] text-muted">
@@ -84,7 +90,7 @@ export function Proof() {
           <figure className="mt-6 grid gap-6 rounded-3xl border-2 border-ink bg-violet p-7 text-white md:grid-cols-[auto_1fr] md:p-9">
             <Quote className="size-9 shrink-0 opacity-70" aria-hidden="true" />
             <div>
-              <blockquote className="font-display text-xl leading-snug md:text-[1.65rem]">
+              <blockquote className="opsz-md font-display text-xl leading-snug md:text-[1.6rem]">
                 “{testimonial.quote}”
               </blockquote>
               <figcaption className="mt-5 text-sm text-white/80">

@@ -27,7 +27,7 @@ export function SaasHeroBlock({ headingLevel = 1 }: { headingLevel?: HeadingLeve
           <Badge variant="lime">Now in public beta</Badge>
           <BlockHeading
             level={headingLevel}
-            className="mt-5 font-display text-[2.1rem] font-extrabold leading-[1.03] @xl:text-5xl"
+            className="mt-5 font-display text-[2.1rem] font-bold leading-[1.05] @xl:text-5xl"
           >
             Ship your product site before the standup ends.
           </BlockHeading>
@@ -52,7 +52,7 @@ export function SaasHeroBlock({ headingLevel = 1 }: { headingLevel?: HeadingLeve
               <div key={metric.label}>
                 <dt className="sr-only">{metric.label}</dt>
                 <dd>
-                  <span className="block font-display text-2xl font-bold @xl:text-3xl">
+                  <span className="opsz-md block font-display text-2xl font-bold @xl:text-3xl">
                     {metric.value}
                   </span>
                   <span className="mt-1 block font-mono text-[0.65rem] uppercase tracking-[0.1em] text-cream/50">
@@ -69,7 +69,7 @@ export function SaasHeroBlock({ headingLevel = 1 }: { headingLevel?: HeadingLeve
             <p className="font-mono text-[0.7rem] uppercase tracking-[0.14em] text-cream/50">
               Deploys · last 8 days
             </p>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-lime/15 px-2.5 py-1 font-mono text-[0.65rem] uppercase tracking-[0.1em] text-lime">
+            <span className="inline-flex items-center gap-1.5 rounded-xs bg-lime/15 px-2.5 py-1 font-mono text-[0.65rem] uppercase tracking-[0.1em] text-lime">
               <span className="size-1.5 rounded-full bg-lime" aria-hidden="true" />
               live
             </span>

@@ -65,7 +65,7 @@ export function TestimonialWallBlock() {
           {quotes.map((item) => (
             <li key={item.name} className={item.span ? "@xl:col-span-1" : undefined}>
               <figure className="flex h-full flex-col rounded-3xl border-2 border-ink bg-paper p-6">
-                <blockquote className="flex-1 font-display text-lg leading-snug @xl:text-xl">
+                <blockquote className="opsz-md flex-1 font-display text-lg leading-snug @xl:text-xl">
                   “{item.quote}”
                 </blockquote>
                 <figcaption className="mt-6 flex items-center gap-3 border-t-2 border-dashed border-ink/12 pt-5">

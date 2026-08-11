@@ -25,11 +25,24 @@
   --color-violet-deep: #5433e0;
   --color-sky: #3fc6e8;
 
-  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
   --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 
-  --radius-block: 1.75rem;
+  /* Sharp by design. Tailwind's whole named radius scale is redefined here
+     rather than swept through every component, so `rounded-3xl` on a card
+     resolves to 4px. Corners are a hairline off square — enough to stop them
+     looking like a rendering artefact, not enough to read as "rounded UI".
+     `rounded-full` is untouched: it still means an actual circle (dots,
+     avatars, traffic lights). */
+  --radius-xs: 1px;
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 3px;
+  --radius-xl: 3px;
+  --radius-2xl: 4px;
+  --radius-3xl: 4px;
+  --radius-4xl: 5px;
 
   --shadow-lift: 0 1px 0 0 rgb(23 18 31 / 0.06), 0 12px 32px -12px rgb(23 18 31 / 0.18);
   --shadow-hard: 4px 4px 0 0 var(--color-ink);
@@ -99,14 +112,42 @@
     text-rendering: optimizeLegibility;
   }
 
+  /* Fraunces is a variable serif whose drawing changes with optical size.
+     Headings pin `opsz` to match the size they are actually set at: high for
+     display, where the contrast should be dramatic and the serifs fine; lower
+     for small headings, where those fine strokes would disappear.
+
+     Tracking is much looser than the previous grotesque wanted — a serif at
+     -0.03em jams the serifs into each other. */
   h1,
   h2,
   h3,
   h4 {
     font-family: var(--font-display);
     font-weight: 700;
-    letter-spacing: -0.03em;
+    font-variation-settings: "opsz" 60;
+    letter-spacing: -0.015em;
     text-wrap: balance;
+  }
+
+  h1 {
+    font-variation-settings: "opsz" 144;
+    letter-spacing: -0.022em;
+  }
+
+  h2 {
+    font-variation-settings: "opsz" 110;
+    letter-spacing: -0.018em;
+  }
+
+  h3 {
+    font-variation-settings: "opsz" 40;
+    letter-spacing: -0.01em;
+  }
+
+  h4 {
+    font-variation-settings: "opsz" 24;
+    letter-spacing: -0.005em;
   }
 
   p {
@@ -121,12 +162,22 @@
   :focus-visible {
     outline: 3px solid var(--color-violet);
     outline-offset: 2px;
-    border-radius: 4px;
+    border-radius: 2px;
   }
 
   /* Dark grounds need a light focus ring to stay visible. */
   .on-ink :focus-visible {
     outline-color: var(--color-lime);
+  }
+}
+
+/* The hero's marker underline drawing itself on, once, at load. */
+@keyframes marker-draw {
+  from {
+    stroke-dashoffset: 310;
+  }
+  to {
+    stroke-dashoffset: 0;
   }
 }
 
@@ -147,7 +198,20 @@
 
   .text-balance-tight {
     text-wrap: balance;
-    letter-spacing: -0.035em;
+    letter-spacing: -0.022em;
+  }
+
+  /* Optical size for display text that isn't a heading — big numbers, pull
+     quotes, prices. Without these they inherit Fraunces' 14pt default drawing
+     and look muddy at 40px+. */
+  .opsz-hero {
+    font-variation-settings: "opsz" 144;
+  }
+  .opsz-lg {
+    font-variation-settings: "opsz" 96;
+  }
+  .opsz-md {
+    font-variation-settings: "opsz" 48;
   }
 
   /* Fine grain over dark sections — stops large flat ink areas looking like a
@@ -170,6 +234,11 @@
     background-size: 4px 4px;
   }
 
+  .marker-draw {
+    stroke-dasharray: 310;
+    animation: marker-draw 900ms cubic-bezier(0.22, 1, 0.36, 1) 260ms both;
+  }
+
   .marquee-mask {
     mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
   }
@@ -187,6 +256,13 @@
   [data-reveal] {
     opacity: 1 !important;
     transform: none !important;
+  }
+
+  /* The global animation-duration override would otherwise freeze this at
+     dashoffset 310 — an invisible underline. Land it on the finished state. */
+  .marker-draw {
+    stroke-dasharray: none !important;
+    stroke-dashoffset: 0 !important;
   }
 
   html {
