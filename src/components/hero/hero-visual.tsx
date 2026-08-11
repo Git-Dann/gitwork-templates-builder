@@ -4,6 +4,7 @@ import * as React from "react";
 import dynamic from "next/dynamic";
 
 import { HeroStill } from "@/components/hero/hero-still";
+import { cn } from "@/lib/utils";
 import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
 
 /**
@@ -58,8 +59,10 @@ function shouldRender3D() {
 
 export function HeroVisual() {
   const reduced = usePrefersReducedMotion();
+  const host = React.useRef<HTMLDivElement>(null);
   const [mount3d, setMount3d] = React.useState(false);
   const [faded, setFaded] = React.useState(false);
+  const [seen, setSeen] = React.useState(false);
 
   React.useEffect(() => {
     if (reduced) return;
@@ -84,6 +87,34 @@ export function HeroVisual() {
     };
   }, [reduced]);
 
+  // Touch devices keep the illustration, and it assembles — but on a 390px
+  // screen it sits well below the fold, so firing on load means the animation
+  // plays where nobody is looking. Wait until it is actually on screen. (Only
+  // the class is set here; whether it animates at all is decided in CSS by
+  // pointer type, so desktop's placeholder stays still.)
+  React.useEffect(() => {
+    const node = host.current;
+    if (!node || seen) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setSeen(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        // isIntersecting is true for a single visible pixel — the initial
+        // callback reports it even below the threshold. Gate on the ratio, or
+        // the assembly fires on load for the sliver poking into the fold and is
+        // over before anyone scrolls to it.
+        if (!entries.some((e) => e.intersectionRatio >= 0.35)) return;
+        observer.disconnect();
+        setSeen(true);
+      },
+      { threshold: [0.35, 0.6] },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [seen]);
+
   // Give the renderer a couple of frames to produce its first image before
   // fading the still out, so there is never a blank gap between the two.
   React.useEffect(() => {
@@ -93,9 +124,12 @@ export function HeroVisual() {
   }, [mount3d]);
 
   return (
-    <div className="relative aspect-square w-full">
+    <div ref={host} className="relative aspect-square w-full">
       <div
-        className="absolute inset-0 transition-opacity duration-700 ease-out motion-reduce:transition-none"
+        className={cn(
+          "absolute inset-0 transition-opacity duration-700 ease-out motion-reduce:transition-none",
+          seen && "hero-still-play",
+        )}
         style={{ opacity: faded ? 0 : 1 }}
         aria-hidden={faded || undefined}
       >

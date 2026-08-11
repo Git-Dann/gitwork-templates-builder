@@ -76,14 +76,24 @@ draws on so the eye lands on the phrase the headline turns on; the traction
 figures count up because that section is the numbers. If you add one you cannot
 justify in a sentence, cut it instead.
 
-**The 3D hero is opt-in, and mobile opts out.** `HeroVisual` decides. It skips
-WebGL entirely for reduced-motion visitors, for touch devices, and for machines
-reporting fewer than four cores. On a throttled mobile profile, mounting the
-scene cost ~2.9s of main-thread blocking and took Lighthouse performance from
-99 to 64 — and the scene's whole interaction is leaning towards a pointer that
-touch devices don't have. Everyone who doesn't get WebGL keeps `HeroStill`, a
-server-rendered isometric illustration that is a finished piece of art rather
-than a placeholder.
+**The 3D hero is opt-in, and mobile opts out — but mobile still animates.**
+`HeroVisual` decides. It skips WebGL for reduced-motion visitors, touch devices,
+and machines reporting fewer than four cores. On a throttled mobile profile,
+mounting the scene cost ~2.9s of main-thread blocking and took Lighthouse
+performance from 99 to 64 — and the scene's whole interaction is leaning towards
+a pointer that touch devices do not have.
+
+They are not left with a static picture, though. `HeroStill` is a server-rendered
+isometric illustration that assembles and then breathes, driven entirely by CSS
+keyframes gated on `@media (pointer: coarse)` — same idea as the 3D scene, no
+three.js, no JavaScript, no measurable cost. It is triggered on scroll-in rather
+than on load because on a 390px viewport it sits below the fold, and firing on
+load plays the animation where nobody is looking. On a fine pointer the
+stylesheet leaves it still, since there it is only a placeholder that the real
+scene replaces a second later; assembling twice reads as a stutter.
+
+If you want the real WebGL scene on phones, delete the `pointer: fine` check in
+`shouldRender3D`. Expect mobile Lighthouse performance in the 60s.
 
 **Content is never gated behind an animation.** Three layers: reveal components
 render plain elements when reduced motion is set; the scroll trigger is a

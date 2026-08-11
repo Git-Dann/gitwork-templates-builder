@@ -1,12 +1,19 @@
 import { cn } from "@/lib/utils";
 
 /**
- * The static twin of the 3D hero. Reduced-motion visitors keep this permanently,
- * and everyone else sees it during first paint while the WebGL chunk downloads —
- * so it has to be a finished illustration of the same idea (eight blocks that
- * make one cube, plus the one you swap) rather than a loading state.
+ * The twin of the 3D hero, drawn as isometric cubes so it sits in the same
+ * visual world as the render.
  *
- * Drawn as isometric cubes so it sits in the same visual world as the render.
+ * It has three jobs: the first paint on every device while the WebGL chunk is
+ * still being fetched, the permanent hero for reduced-motion visitors, and —
+ * the reason it animates — the permanent hero on touch devices, which never get
+ * WebGL at all.
+ *
+ * That last case is why each cube carries `--dx`/`--dy` and an index. On a
+ * coarse pointer the cubes assemble and then breathe, driven entirely by the
+ * CSS in globals.css: same idea as the 3D scene, no three.js, no JavaScript,
+ * and nothing to wait for after first paint. On a fine pointer the stylesheet
+ * leaves it still, because there it is only a placeholder for the real scene.
  */
 
 /** Each tone carries three shades: top face, left face, right face. */
@@ -48,7 +55,7 @@ function pt(x: number, y: number) {
   return `${x.toFixed(1)},${y.toFixed(1)}`;
 }
 
-function Cube({ block }: { block: Block }) {
+function Cube({ block, index }: { block: Block; index: number }) {
   const k = block.scale ?? 1;
   const s = S * k;
   const a = { x: 0.866 * s, y: 0.5 * s };
@@ -74,8 +81,25 @@ function Cube({ block }: { block: Block }) {
     pt(tx + a.x, ty + a.y + s),
   ].join(" ");
 
+  // Direction to fly in from: outward from the cluster's centre, so the
+  // assembly reads as parts converging rather than a random scatter.
+  const dx = (block.gx - block.gz) * 34 + (block.scale ? 90 : 0);
+  const dy = (1 - block.gy) * 40 + 26;
+
   return (
-    <g strokeLinejoin="round" strokeWidth={2} stroke="#17121f">
+    <g
+      className="hero-cube"
+      style={
+        {
+          "--dx": `${dx.toFixed(0)}px`,
+          "--dy": `${dy.toFixed(0)}px`,
+          "--i": index,
+        } as React.CSSProperties
+      }
+      strokeLinejoin="round"
+      strokeWidth={2}
+      stroke="#17121f"
+    >
       <polygon points={leftFace} fill={left} />
       <polygon points={rightFace} fill={right} />
       <polygon points={topFace} fill={top} />
@@ -102,7 +126,7 @@ export function HeroStill({ className }: { className?: string }) {
       </defs>
       <ellipse cx="215" cy="215" rx="215" ry="200" fill="url(#hero-still-glow)" />
       {ordered.map((block, i) => (
-        <Cube key={i} block={block} />
+        <Cube key={i} block={block} index={i} />
       ))}
     </svg>
   );
