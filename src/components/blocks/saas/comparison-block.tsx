@@ -52,7 +52,16 @@ export function ComparisonBlock() {
           </h2>
         </div>
 
-        <div className="mt-8 overflow-x-auto rounded-3xl border-2 border-ink bg-paper">
+        {/* A scrollable region has to be reachable by keyboard, or someone
+            without a mouse simply cannot see the columns that are off-screen.
+            tabIndex makes it focusable and scrollable with the arrow keys; the
+            role and label mean the focus stop announces what it is. */}
+        <div
+          role="region"
+          aria-label="Plan comparison, scrollable"
+          tabIndex={0}
+          className="mt-8 overflow-x-auto rounded-3xl border-2 border-ink bg-paper"
+        >
           <table className="w-full min-w-[34rem] border-collapse text-left">
             <caption className="sr-only">
               Feature comparison across the Starter, Studio and Enterprise plans

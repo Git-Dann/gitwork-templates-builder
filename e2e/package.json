@@ -1,0 +1,14 @@
+{
+  "name": "gitwork-launch-kit-e2e",
+  "version": "1.0.0",
+  "private": true,
+  "description": "End-to-end checks. Kept in its own package so Playwright never lands in the deployed build's dependency tree.",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.13.0",
+    "@playwright/test": "1.62.1"
+  }
+}

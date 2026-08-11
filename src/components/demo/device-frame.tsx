@@ -66,12 +66,18 @@ export function DeviceFrame({
           </div>
         )}
 
-        {/* The container-query root. Blocks measure themselves against this. */}
+        {/* The container-query root. Blocks measure themselves against this.
+            In phone mode it also becomes a scroll container, so it takes a focus
+            stop — otherwise a keyboard user cannot reach the rest of a block
+            that has no focusable element of its own. */}
         <div
           className={cn(
             "@container",
             isMobile && "h-[34rem] overflow-y-auto overscroll-contain",
           )}
+          {...(isMobile
+            ? { role: "region", tabIndex: 0, "aria-label": `${label} preview, scrollable` }
+            : {})}
         >
           {children}
         </div>

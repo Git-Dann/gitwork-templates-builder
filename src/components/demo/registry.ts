@@ -1,18 +1,3 @@
-import type { ComponentType } from "react";
-
-import type { HeadingLevel } from "@/components/blocks/heading";
-
-import { ComparisonBlock } from "@/components/blocks/saas/comparison-block";
-import { FeatureGridBlock } from "@/components/blocks/saas/feature-grid-block";
-import { PricingBlock } from "@/components/blocks/saas/pricing-block";
-import { SaasHeroBlock } from "@/components/blocks/saas/saas-hero-block";
-import { AvailabilityBlock } from "@/components/blocks/portfolio/availability-block";
-import { CaseStudyHeaderBlock } from "@/components/blocks/portfolio/case-study-header-block";
-import { ProjectGridBlock } from "@/components/blocks/portfolio/project-grid-block";
-import { AnnouncementHeroBlock } from "@/components/blocks/marketing/announcement-hero-block";
-import { FaqBlock } from "@/components/blocks/marketing/faq-block";
-import { NewsletterBlock } from "@/components/blocks/marketing/newsletter-block";
-import { TestimonialWallBlock } from "@/components/blocks/marketing/testimonial-wall-block";
 import type { KitId } from "@/lib/kits";
 
 export type BlockMeta = {
@@ -29,12 +14,12 @@ export type BlockMeta = {
   interactions: string[];
   /** Anything the demo deliberately does not do. Shown in the dialog. */
   caveat?: string;
-  Component: ComponentType<{ headingLevel?: HeadingLevel }>;
 };
 
 /**
- * The demo gallery renders these components directly — the same files a kit
- * would import. Nothing here is a screenshot or a mock.
+ * Metadata only — deliberately no component references, so this module stays
+ * importable from a server component without dragging every block into it. The
+ * components live in block-components.tsx and are code-split per block.
  *
  * Every block is laid out with container queries rather than viewport
  * breakpoints, which is what lets the device toggle actually reflow them.
@@ -49,7 +34,6 @@ export const blocks: BlockMeta[] = [
     path: "src/components/blocks/saas/saas-hero-block.tsx",
     interactions: ["Buttons are real and focusable", "Chart is drawn from data, not an image"],
     caveat: "The CTAs have no destination in the demo — a kit points them at signup.",
-    Component: SaasHeroBlock,
   },
   {
     id: "saas-pricing",
@@ -62,7 +46,6 @@ export const blocks: BlockMeta[] = [
       "Switch Monthly/Annual — every price recalculates",
       "Segmented control is keyboard operable and reports aria-pressed",
     ],
-    Component: PricingBlock,
   },
   {
     id: "saas-features",
@@ -72,7 +55,6 @@ export const blocks: BlockMeta[] = [
     componentName: "FeatureGridBlock",
     path: "src/components/blocks/saas/feature-grid-block.tsx",
     interactions: ["Switch the device toggle to watch the columns collapse"],
-    Component: FeatureGridBlock,
   },
   {
     id: "saas-comparison",
@@ -85,7 +67,6 @@ export const blocks: BlockMeta[] = [
       "Scroll the table sideways on mobile — the page never moves with it",
       "Tick and dash cells carry screen-reader text",
     ],
-    Component: ComparisonBlock,
   },
 
   {
@@ -101,7 +82,6 @@ export const blocks: BlockMeta[] = [
     ],
     caveat:
       "Thumbnails are CSS gradients with an SVG motif. A real build swaps them for next/image.",
-    Component: ProjectGridBlock,
   },
   {
     id: "portfolio-case-study",
@@ -112,7 +92,6 @@ export const blocks: BlockMeta[] = [
     path: "src/components/blocks/portfolio/case-study-header-block.tsx",
     interactions: ["Metadata is a definition list, so it reads as term-and-value"],
     caveat: "Client name and figures are invented for the demo.",
-    Component: CaseStudyHeaderBlock,
   },
   {
     id: "portfolio-availability",
@@ -125,7 +104,6 @@ export const blocks: BlockMeta[] = [
       "Status pill flips between available and booked from a single flag",
       "The email CTA is a real mailto link",
     ],
-    Component: AvailabilityBlock,
   },
 
   {
@@ -137,7 +115,6 @@ export const blocks: BlockMeta[] = [
     path: "src/components/blocks/marketing/announcement-hero-block.tsx",
     interactions: ["Date is a machine-readable <time> element"],
     caveat: "The event is fictional.",
-    Component: AnnouncementHeroBlock,
   },
   {
     id: "marketing-faq",
@@ -150,7 +127,6 @@ export const blocks: BlockMeta[] = [
       "Tab to a question and press Enter or Space",
       "Panels stay in the DOM so browser find-in-page still works",
     ],
-    Component: FaqBlock,
   },
   {
     id: "marketing-testimonials",
@@ -161,7 +137,6 @@ export const blocks: BlockMeta[] = [
     path: "src/components/blocks/marketing/testimonial-wall-block.tsx",
     interactions: ["Quotes use figure/blockquote/figcaption, so attribution is associated"],
     caveat: "Names and quotes are illustrative.",
-    Component: TestimonialWallBlock,
   },
   {
     id: "marketing-newsletter",
@@ -176,7 +151,6 @@ export const blocks: BlockMeta[] = [
     ],
     caveat:
       "Validation only. There is no mailing list behind the demo and the block says so on success.",
-    Component: NewsletterBlock,
   },
 ];
 

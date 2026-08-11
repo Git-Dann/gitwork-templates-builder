@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Typecheck, lint, build, e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      # The build is expected to be warning-free. `next build` exits 0 on
+      # warnings, so this fails the job on any that appear rather than letting
+      # them accumulate.
+      - name: Build (no warnings allowed)
+        run: |
+          set -o pipefail
+          npm run build 2>&1 | tee build.log
+          if grep -qiE '(^|[^a-z])warn' build.log; then
+            echo "::error::next build emitted warnings"
+            grep -iE '(^|[^a-z])warn' build.log
+            exit 1
+          fi
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Install e2e deps
+        working-directory: e2e
+        run: npm ci
+
+      - name: Install Playwright browser
+        working-directory: e2e
+        run: npx playwright install --with-deps chromium
+
+      - name: Start the production server
+        run: |
+          npm run start -- --port 3000 &
+          npx --yes wait-on http://127.0.0.1:3000 --timeout 90000
+
+      - name: End-to-end tests
+        working-directory: e2e
+        env:
+          BASE_URL: http://127.0.0.1:3000
+        run: npm test
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            e2e/playwright-report
+            e2e/test-results
+          retention-days: 7

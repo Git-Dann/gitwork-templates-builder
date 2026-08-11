@@ -62,9 +62,10 @@ export function SiteFooter() {
 
       <div className="border-t border-ink-line">
         <div className="shell flex flex-col gap-3 py-6 text-sm text-cream/55 sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            © {new Date().getFullYear()} {site.agency}. An internal product, shared publicly.
-          </p>
+          {/* No year. On a statically generated page it is baked at build time,
+              so it silently goes stale on 1 January until something triggers a
+              rebuild — and it earns the page nothing. */}
+          <p>© {site.agency}. An internal product, shared publicly.</p>
           <p className="font-mono text-[0.75rem] tracking-wide">
             Next.js 15 · TypeScript · Tailwind · deployed on Vercel
           </p>

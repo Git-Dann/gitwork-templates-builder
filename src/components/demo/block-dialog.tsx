@@ -75,7 +75,11 @@ export function BlockDialog({ block }: { block: BlockMeta }) {
             Import
           </h3>
           <div className="mt-2.5 flex items-start gap-2">
-            <code className="min-w-0 flex-1 overflow-x-auto rounded-xl border-2 border-ink bg-ink px-3.5 py-3 font-mono text-[0.72rem] leading-relaxed text-cream">
+            {/* Focusable because it scrolls sideways on narrow screens. */}
+            <code
+              tabIndex={0}
+              className="min-w-0 flex-1 overflow-x-auto rounded-xl border-2 border-ink bg-ink px-3.5 py-3 font-mono text-[0.72rem] leading-relaxed text-cream"
+            >
               {importLine}
             </code>
             <Button

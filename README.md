@@ -21,6 +21,24 @@ npm run typecheck
 
 Node 20.9+.
 
+### Tests
+
+End-to-end checks live in `e2e/` with their own `package.json`, so Playwright
+never reaches the deployed build's dependency tree.
+
+```bash
+cd e2e
+npm install
+npx playwright install chromium
+npm test                                   # builds and starts the app itself
+BASE_URL=http://127.0.0.1:3000 npm test    # or run against a server you started
+```
+
+They cover the things that broke silently once: the reduced-motion contract,
+every scroll reveal resolving, no horizontal scroll, no console errors, and a
+full axe pass on both routes. CI runs typecheck, a warning-free build, lint and
+the suite on every push.
+
 ## Layout
 
 ```
@@ -39,6 +57,11 @@ scripts/build-lottie.mjs  authors public/lottie/*.json from the palette
 ```
 
 ## Things worth knowing before you change something
+
+**Blocks are code-split one chunk per block.** `registry.ts` holds metadata only
+and stays importable from a server component; `block-components.ts` maps block
+ids to `next/dynamic` imports. Only the active kit's blocks are downloaded — the
+alternative put seven blocks nobody had opened into the page bundle.
 
 **Blocks use container queries, not viewport breakpoints.** `@xl:grid-cols-2`,
 not `md:grid-cols-2`. This is what makes the demo's mobile toggle honest — the
@@ -84,14 +107,21 @@ fourth face.
 a fill behind ink, or large display type on the dark ground. `text-ink/60` on
 lime fails AA at 4.43; use `/75`.
 
+**Any element that scrolls needs a focus stop.** `overflow-x-auto` or
+`overflow-y-auto` on a container whose children aren't focusable leaves keyboard
+users unable to reach the hidden content. Add `tabIndex={0}` plus
+`role="region"` and a label — the comparison table and the phone-mode device
+frame both do.
+
 ## Deployment
 
 Static export via the App Router — every route prerenders. Vercel builds it with
 no configuration beyond the defaults.
 
-Set `NEXT_PUBLIC_SITE_URL` in the Vercel project so canonical URLs, Open Graph
-tags and `sitemap.xml` point at the real domain. It falls back to the Vercel
-preview URL otherwise.
+Canonical URLs, Open Graph tags and `sitemap.xml` resolve from
+`VERCEL_PROJECT_PRODUCTION_URL`, which Vercel injects on every build — so they
+are correct with no configuration whatever the project is named. Set
+`NEXT_PUBLIC_SITE_URL` only to override with a custom domain.
 
 ## Where the placeholders are
 

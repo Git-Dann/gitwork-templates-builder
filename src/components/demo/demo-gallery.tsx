@@ -5,6 +5,7 @@ import { Monitor, Smartphone } from "lucide-react";
 
 import { BlockDialog } from "@/components/demo/block-dialog";
 import { DeviceFrame, type Device } from "@/components/demo/device-frame";
+import { blockComponents } from "@/components/demo/block-components";
 import { blocksForKit, type BlockMeta } from "@/components/demo/registry";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -18,7 +19,7 @@ function isKitId(value: string | null): value is KitId {
 }
 
 function BlockPanel({ block, device }: { block: BlockMeta; device: Device }) {
-  const { Component } = block;
+  const Component = blockComponents[block.id];
 
   return (
     <section className="overflow-hidden rounded-3xl border-2 border-ink bg-paper">
