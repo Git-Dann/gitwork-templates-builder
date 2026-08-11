@@ -1,5 +1,7 @@
 import type { ComponentType } from "react";
 
+import type { HeadingLevel } from "@/components/blocks/heading";
+
 import { ComparisonBlock } from "@/components/blocks/saas/comparison-block";
 import { FeatureGridBlock } from "@/components/blocks/saas/feature-grid-block";
 import { PricingBlock } from "@/components/blocks/saas/pricing-block";
@@ -27,7 +29,7 @@ export type BlockMeta = {
   interactions: string[];
   /** Anything the demo deliberately does not do. Shown in the dialog. */
   caveat?: string;
-  Component: ComponentType;
+  Component: ComponentType<{ headingLevel?: HeadingLevel }>;
 };
 
 /**

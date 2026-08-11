@@ -35,6 +35,27 @@ function supportsWebGL() {
   }
 }
 
+/**
+ * Whether this device should get the 3D scene at all.
+ *
+ * Touch devices don't: the scene's whole interactive premise is leaning towards
+ * the pointer, which doesn't exist without a mouse, and the cost is real —
+ * measured on a throttled mobile profile, mounting it added about 2.9s of
+ * main-thread blocking time and dropped the Lighthouse performance score from
+ * 99 to 64. Phones get the static illustration, which is a finished piece of art
+ * rather than a downgrade.
+ *
+ * Also skipped on machines reporting very few cores, where the same cost applies
+ * without the throttling being simulated.
+ */
+function shouldRender3D() {
+  if (typeof window === "undefined") return false;
+  if (!window.matchMedia?.("(pointer: fine)").matches) return false;
+  const cores = navigator.hardwareConcurrency;
+  if (typeof cores === "number" && cores > 0 && cores < 4) return false;
+  return supportsWebGL();
+}
+
 export function HeroVisual() {
   const reduced = usePrefersReducedMotion();
   const [mount3d, setMount3d] = React.useState(false);
@@ -42,7 +63,7 @@ export function HeroVisual() {
 
   React.useEffect(() => {
     if (reduced) return;
-    if (!supportsWebGL()) return;
+    if (!shouldRender3D()) return;
 
     let cancelled = false;
     const arm = () => {

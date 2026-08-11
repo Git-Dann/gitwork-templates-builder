@@ -36,11 +36,11 @@ export function Wordmark({
         </span>
         <span
           className={cn(
-            "font-display text-[1.05rem] font-extrabold tracking-tight",
+            "whitespace-nowrap font-display text-[1.05rem] font-extrabold tracking-tight",
             tone === "light" ? "text-cream" : "text-ink",
           )}
         >
-          Launch&nbsp;Kit
+          Launch Kit
         </span>
       </span>
     </span>

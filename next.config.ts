@@ -7,6 +7,12 @@ const nextConfig: NextConfig = {
   // imports, which is the difference between a ~600KB and a ~160KB gzipped chunk.
   experimental: {
     optimizePackageImports: ["@react-three/drei", "lucide-react", "framer-motion"],
+    // The single stylesheet is ~10KB and was the only render-blocking request,
+    // costing ~280ms of FCP on a throttled mobile profile. Inlining it into the
+    // document removes that round trip entirely. Worth it while the CSS stays
+    // this small; revisit if it grows past ~20KB, since inlined CSS is not
+    // cached across navigations.
+    inlineCss: true,
   },
   webpack: (config) => {
     // lottie-react pulls in the full lottie-web player, which carries canvas,

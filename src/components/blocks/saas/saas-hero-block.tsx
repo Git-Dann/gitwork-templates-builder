@@ -1,5 +1,6 @@
 import { ArrowRight, Play } from "lucide-react";
 
+import { BlockHeading, type HeadingLevel } from "@/components/blocks/heading";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
@@ -18,15 +19,18 @@ const metrics = [
 
 const bars = [38, 52, 44, 68, 61, 82, 74, 96];
 
-export function SaasHeroBlock() {
+export function SaasHeroBlock({ headingLevel = 1 }: { headingLevel?: HeadingLevel }) {
   return (
     <div className="@container grain bg-ink px-5 py-12 text-cream @xl:px-8 @xl:py-16">
       <div className="mx-auto grid max-w-5xl items-center gap-10 @3xl:grid-cols-[1.1fr_0.9fr]">
         <div>
           <Badge variant="lime">Now in public beta</Badge>
-          <h1 className="mt-5 font-display text-[2.1rem] font-extrabold leading-[1.03] @xl:text-5xl">
+          <BlockHeading
+            level={headingLevel}
+            className="mt-5 font-display text-[2.1rem] font-extrabold leading-[1.03] @xl:text-5xl"
+          >
             Ship your product site before the standup ends.
-          </h1>
+          </BlockHeading>
           <p className="mt-5 max-w-lg text-base leading-relaxed text-cream/70 @xl:text-lg">
             Connect the repo, pick a layout, and Northwind builds and hosts the whole thing. No
             pipeline to maintain, no infra to name.

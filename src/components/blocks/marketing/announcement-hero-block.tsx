@@ -1,5 +1,6 @@
 import { CalendarDays, MapPin } from "lucide-react";
 
+import { BlockHeading, type HeadingLevel } from "@/components/blocks/heading";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
@@ -10,7 +11,7 @@ import { Button } from "@/components/ui/button";
  * decorative blocks are absolutely positioned with pointer-events-none so they
  * can never eat a click on the CTA.
  */
-export function AnnouncementHeroBlock() {
+export function AnnouncementHeroBlock({ headingLevel = 1 }: { headingLevel?: HeadingLevel }) {
   return (
     <div className="@container relative overflow-hidden bg-lime px-5 py-14 @xl:px-8 @xl:py-20">
       <div
@@ -25,9 +26,12 @@ export function AnnouncementHeroBlock() {
       <div className="relative mx-auto max-w-3xl text-center">
         <Badge variant="ink">Third edition</Badge>
 
-        <h1 className="mt-6 font-display text-[2.2rem] font-extrabold leading-[1.02] text-ink @xl:text-6xl">
+        <BlockHeading
+          level={headingLevel}
+          className="mt-6 font-display text-[2.2rem] font-extrabold leading-[1.02] text-ink @xl:text-6xl"
+        >
           Frontier: a one-day conference for people who ship.
-        </h1>
+        </BlockHeading>
 
         <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-ink/75 @xl:text-lg">
           Eight talks, no panels, and a proper lunch. Everything recorded and released free the
@@ -58,7 +62,7 @@ export function AnnouncementHeroBlock() {
           </Button>
         </div>
 
-        <p className="mt-6 font-mono text-[0.7rem] uppercase tracking-[0.12em] text-ink/60">
+        <p className="mt-6 font-mono text-[0.7rem] uppercase tracking-[0.12em] text-ink/75">
           140 of 220 tickets remaining
         </p>
       </div>

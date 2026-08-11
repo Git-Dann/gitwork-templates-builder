@@ -1,3 +1,4 @@
+import { BlockHeading, type HeadingLevel } from "@/components/blocks/heading";
 import { Badge } from "@/components/ui/badge";
 
 /**
@@ -14,15 +15,18 @@ const meta = [
   { term: "Scope", detail: "Booking flow, design system, CMS" },
 ];
 
-export function CaseStudyHeaderBlock() {
+export function CaseStudyHeaderBlock({ headingLevel = 1 }: { headingLevel?: HeadingLevel }) {
   return (
     <div className="@container grain bg-ink px-5 py-12 text-cream @xl:px-8 @xl:py-16">
       <div className="mx-auto max-w-4xl">
         <Badge variant="coral">Case study</Badge>
 
-        <h1 className="mt-6 font-display text-[2rem] font-extrabold leading-[1.04] @xl:text-5xl">
+        <BlockHeading
+          level={headingLevel}
+          className="mt-6 font-display text-[2rem] font-extrabold leading-[1.04] @xl:text-5xl"
+        >
           We cut a six-screen booking flow down to one, and no-shows fell by a third.
-        </h1>
+        </BlockHeading>
 
         <p className="mt-6 max-w-2xl text-base leading-relaxed text-cream/70 @xl:text-lg">
           Pennine Dental were losing bookings at the third step. We rebuilt the flow around a

@@ -41,7 +41,9 @@ function BlockPanel({ block, device }: { block: BlockMeta; device: Device }) {
       </header>
 
       <DeviceFrame device={device} label={block.id}>
-        <Component />
+        {/* Page is h1, kit tagline h2, block name h3 — so a block that would be
+            its page's h1 in a real build renders at h4 here. */}
+        <Component headingLevel={4} />
       </DeviceFrame>
     </section>
   );

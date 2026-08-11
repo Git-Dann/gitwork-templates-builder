@@ -91,7 +91,7 @@ export function PricingBlock() {
               )}
             >
               {option.label}
-              {option.value ? <span className="ml-1.5 text-xs opacity-80">−20%</span> : null}
+              {option.value ? <span className="ml-1.5 text-xs">−20%</span> : null}
             </button>
           ))}
         </div>
@@ -120,14 +120,14 @@ export function PricingBlock() {
                   <span className="font-display text-4xl font-extrabold tracking-tight">
                     £{annual ? tier.annual : tier.monthly}
                   </span>
-                  <span className="text-sm text-ink/60">/ month</span>
+                  <span className="text-sm text-ink/75">/ month</span>
                 </p>
                 {annual ? (
-                  <p className="mt-1 font-mono text-[0.7rem] uppercase tracking-[0.1em] text-ink/60">
+                  <p className="mt-1 font-mono text-[0.7rem] uppercase tracking-[0.1em] text-ink/75">
                     billed £{tier.annual * 12} yearly
                   </p>
                 ) : (
-                  <p className="mt-1 font-mono text-[0.7rem] uppercase tracking-[0.1em] text-ink/60">
+                  <p className="mt-1 font-mono text-[0.7rem] uppercase tracking-[0.1em] text-ink/75">
                     billed monthly
                   </p>
                 )}

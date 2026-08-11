@@ -28,7 +28,10 @@ export function SiteHeader() {
   return (
     <header className="on-ink sticky top-0 z-50 border-b border-ink-line bg-ink/95 backdrop-blur-md">
       <div className="shell flex h-16 items-center justify-between gap-4 md:h-18">
-        <Link href="/" className="rounded-lg" aria-label="Gitwork Launch Kit, home">
+        {/* No aria-label: the visible wordmark is the accessible name. An
+            aria-label here has to contain the visible text exactly, and the
+            non-breaking space in "Launch Kit" made them mismatch. */}
+        <Link href="/" className="rounded-lg">
           <Wordmark />
         </Link>
 

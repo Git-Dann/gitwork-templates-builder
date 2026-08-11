@@ -42,7 +42,7 @@ function flush() {
   for (const check of subscribers) check();
 }
 
-function onScroll() {
+function scheduleFlush() {
   if (frame) return;
   frame = requestAnimationFrame(flush);
 }
@@ -51,8 +51,8 @@ function subscribe(check: Subscriber) {
   subscribers.add(check);
   if (!listening) {
     listening = true;
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
+    window.addEventListener("scroll", scheduleFlush, { passive: true });
+    window.addEventListener("resize", scheduleFlush, { passive: true });
   }
   return () => {
     subscribers.delete(check);
@@ -83,9 +83,13 @@ function useShown(ref: React.RefObject<HTMLElement | null>, enabled: boolean) {
       }
     };
 
-    check();
-    if (done) return;
-    return subscribe(check);
+    // The first check goes through the shared rAF too, rather than reading
+    // layout here. Two dozen components each measuring in their own mount
+    // effect is a forced reflow during hydration, right when the LCP element is
+    // trying to paint; batching them into one frame reads layout once.
+    const unsubscribe = subscribe(check);
+    scheduleFlush();
+    return unsubscribe;
   }, [ref, enabled]);
 
   return shown;
