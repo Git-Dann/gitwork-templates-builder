@@ -1,0 +1,193 @@
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------------------
+   Gitwork Launch Kit — design tokens
+   Palette is deliberately not blue-on-white: warm paper, plum-black ink, and
+   three loud accents (chartreuse, coral, violet). Every pairing used in the UI
+   is contrast-checked — coral never carries small text, it only ever appears as
+   a fill behind ink or as a large accent on the dark ink ground.
+--------------------------------------------------------------------------- */
+@theme {
+  --color-ink: #17121f;
+  --color-ink-soft: #2a2233;
+  --color-ink-line: #3a3145;
+  --color-cream: #fbf7f0;
+  --color-cream-deep: #f2ebdf;
+  --color-paper: #ffffff;
+  --color-muted: #5b5266;
+  --color-muted-dark: #a99fb5;
+
+  --color-lime: #c8f250;
+  --color-lime-deep: #a9d92f;
+  --color-coral: #ff5a3c;
+  --color-coral-deep: #e6421f;
+  --color-violet: #6c4cf2;
+  --color-violet-deep: #5433e0;
+  --color-sky: #3fc6e8;
+
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  --radius-block: 1.75rem;
+
+  --shadow-lift: 0 1px 0 0 rgb(23 18 31 / 0.06), 0 12px 32px -12px rgb(23 18 31 / 0.18);
+  --shadow-hard: 4px 4px 0 0 var(--color-ink);
+  --shadow-hard-sm: 3px 3px 0 0 var(--color-ink);
+
+  --animate-marquee: marquee 38s linear infinite;
+  --animate-float-slow: float-slow 7s ease-in-out infinite;
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @keyframes float-slow {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+}
+
+/* Dialog enter/exit. Hand-rolled rather than pulled from a plugin so there are
+   exactly two keyframes in the bundle instead of a whole animation library. */
+@keyframes overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: color-mix(in oklab, var(--color-ink) 12%, transparent);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-cream);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01" 1;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: var(--color-lime);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-violet);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  /* Dark grounds need a light focus ring to stay visible. */
+  .on-ink :focus-visible {
+    outline-color: var(--color-lime);
+  }
+}
+
+@layer utilities {
+  /* Consistent page gutter + max width. Used everywhere instead of ad-hoc padding. */
+  .shell {
+    width: 100%;
+    max-width: 78rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .shell {
+      padding-inline: 2rem;
+    }
+  }
+
+  .text-balance-tight {
+    text-wrap: balance;
+    letter-spacing: -0.035em;
+  }
+
+  /* Fine grain over dark sections — stops large flat ink areas looking like a
+     rendering bug on OLED phones. Pure CSS, no image request. */
+  .grain {
+    position: relative;
+    isolation: isolate;
+  }
+  .grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    opacity: 0.5;
+    background-image: radial-gradient(
+      circle at 1px 1px,
+      rgb(251 247 240 / 0.055) 1px,
+      transparent 0
+    );
+    background-size: 4px 4px;
+  }
+
+  .marquee-mask {
+    mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
+  }
+}
+
+/* Anyone who has asked their OS to calm things down gets a still page. Motion
+   components also check this in JS so they can swap in real static fallbacks
+   rather than just freezing mid-animation. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
