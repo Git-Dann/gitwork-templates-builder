@@ -2,9 +2,9 @@
 
 import * as React from "react";
 import dynamic from "next/dynamic";
-import { useReducedMotion } from "framer-motion";
 
 import { HeroStill } from "@/components/hero/hero-still";
+import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
 
 /**
  * Decides whether the hero gets WebGL at all, and when.
@@ -36,7 +36,7 @@ function supportsWebGL() {
 }
 
 export function HeroVisual() {
-  const reduced = useReducedMotion();
+  const reduced = usePrefersReducedMotion();
   const [mount3d, setMount3d] = React.useState(false);
   const [faded, setFaded] = React.useState(false);
 

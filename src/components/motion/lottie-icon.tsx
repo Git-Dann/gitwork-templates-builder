@@ -1,9 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { useReducedMotion } from "framer-motion";
 
 import { cn } from "@/lib/utils";
+import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
 
 type LottieComponent = React.ComponentType<{
   animationData: unknown;
@@ -41,6 +41,20 @@ function loadData(src: string) {
   return dataCache.get(src)!;
 }
 
+/**
+ * Warms the player and one animation ahead of time.
+ *
+ * Needed for `trigger` mode: a success animation mounts at the same instant it
+ * is asked to play, so without a warm cache the player arrives a beat late and
+ * parks on frame 0 — which, for the tick, is an empty frame. Call this when the
+ * user starts the interaction (focusing a field, say) rather than on page load,
+ * so nobody who never submits pays for lottie-web.
+ */
+export function preloadLottie(src: string) {
+  void loadPlayer();
+  void loadData(src);
+}
+
 export type LottieIconProps = {
   /** Path under /public, e.g. "/lottie/pick.json". */
   src: string;
@@ -67,7 +81,7 @@ export function LottieIcon({
   playKey = 0,
   active = false,
 }: LottieIconProps) {
-  const reduced = useReducedMotion();
+  const reduced = usePrefersReducedMotion();
   const hostRef = React.useRef<HTMLDivElement>(null);
   const lottieRef = React.useRef<{ goToAndPlay: (v: number, isFrame?: boolean) => void } | null>(null);
 
@@ -111,17 +125,18 @@ export function LottieIcon({
     };
   }, [shouldLoad, reduced, src]);
 
-  // trigger mode: replay from the top whenever the key advances.
-  React.useEffect(() => {
-    if (mode !== "trigger" || playKey === 0) return;
-    lottieRef.current?.goToAndPlay(0, true);
-  }, [mode, playKey]);
+  // Whether this instance should be running right now. `loop` always is;
+  // `trigger` once asked; `hover` while the parent group is hovered or focused.
+  const wantsPlay =
+    mode === "loop" || (mode === "trigger" && playKey > 0) || (mode === "hover" && active);
 
-  // hover mode: play through on hover, then rest on the last frame.
+  // Replay from the top when the trigger advances or a hover starts. Guarded on
+  // the ref because the player may not have arrived yet — `autoplay` below
+  // covers that case, so a play requested before load still happens.
   React.useEffect(() => {
-    if (mode !== "hover" || !active) return;
+    if (mode === "loop" || !wantsPlay) return;
     lottieRef.current?.goToAndPlay(0, true);
-  }, [mode, active]);
+  }, [mode, wantsPlay, playKey, active]);
 
   const showPlayer = !reduced && Player && data;
 
@@ -131,7 +146,9 @@ export function LottieIcon({
         <Player
           animationData={data}
           loop={mode === "loop"}
-          autoplay={mode === "loop"}
+          // Autoplay is what makes a play requested *before* the player loaded
+          // still land, instead of the animation sitting on frame 0.
+          autoplay={wantsPlay}
           lottieRef={lottieRef}
           className="size-full"
           rendererSettings={{ preserveAspectRatio: "xMidYMid meet" }}

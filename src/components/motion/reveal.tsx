@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { motion, useReducedMotion, type Variants } from "framer-motion";
+import { motion, type Variants } from "framer-motion";
+import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
 
 /**
  * Scroll reveal. Purpose: a long marketing page reads as one undifferentiated
@@ -116,7 +117,7 @@ export function Reveal({
   delay?: number;
   as?: TagName;
 }) {
-  const reduced = useReducedMotion();
+  const reduced = usePrefersReducedMotion();
   const ref = React.useRef<HTMLDivElement>(null);
   const shown = useShown(ref, !reduced);
   const MotionTag = useTag(as);
@@ -154,7 +155,7 @@ export function RevealGroup({
   stagger?: number;
   as?: TagName;
 }) {
-  const reduced = useReducedMotion();
+  const reduced = usePrefersReducedMotion();
   const ref = React.useRef<HTMLDivElement>(null);
   const shown = useShown(ref, !reduced);
   const MotionTag = useTag(as);
@@ -185,7 +186,7 @@ export function RevealItem({
   className?: string;
   as?: TagName;
 }) {
-  const reduced = useReducedMotion();
+  const reduced = usePrefersReducedMotion();
   const MotionTag = useTag(as);
   const Tag = as;
 

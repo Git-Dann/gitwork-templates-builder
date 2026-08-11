@@ -179,6 +179,16 @@
    components also check this in JS so they can swap in real static fallbacks
    rather than just freezing mid-animation. */
 @media (prefers-reduced-motion: reduce) {
+  /* Belt and braces for scroll reveals. The components also branch on the
+     preference and render plain elements, but that resolves during hydration —
+     this rule means reduced-motion visitors never see a hidden section even for
+     the frame before then. Inline styles from Framer Motion need !important to
+     override. */
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
   html {
     scroll-behavior: auto;
   }
