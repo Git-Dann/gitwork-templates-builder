@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, Monitor, Smartphone } from "lucide-react";
 
 import type { Device } from "@/components/demo/device-frame";
+import { FigmaButton } from "@/components/demo/figma-button";
 import { kitSiteList, type KitSite } from "@/lib/kit-sites";
 import { cn } from "@/lib/utils";
 
@@ -80,10 +81,16 @@ export function PreviewShell({ site, children }: { site: KitSite; children: Reac
               </ul>
             </nav>
 
+            <FigmaButton
+              target={`${site.brand} — the whole ${site.kind.toLowerCase()}`}
+              variant="outlineLight"
+              className="hidden md:inline-flex"
+            />
+
             {/* Viewport breakpoint, not a container query: this is Gitwork's
-              chrome, not part of the demo site. Hidden on a real phone, where the
-              page is already at phone width and the control would only take space
-              from the site switcher. */}
+                chrome, not part of the demo site. Hidden on a real phone, where
+                the page is already phone width and the control would only take
+                space from the site switcher. */}
             <div
               role="group"
               aria-label="Preview width"

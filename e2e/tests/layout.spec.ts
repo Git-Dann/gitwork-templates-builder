@@ -55,6 +55,23 @@ for (const path of PAGES) {
     expect(result.overhanging).toEqual([]);
   });
 
+  test(`${path} does not make a phone zoom out to fit it`, async ({ page, viewport }) => {
+    test.skip((viewport?.width ?? 0) > 900, "this is a mobile-emulation behaviour");
+    await page.goto(path);
+    await page.waitForTimeout(1200);
+
+    // The failure this catches is not a scrollbar. When a fixed-width descendant
+    // widens the document — even one clipped inside overflow-x:auto, as the
+    // comparison table's 34rem min-width did — a mobile browser widens its layout
+    // viewport to fit and renders the whole page scaled down. Every word ends up
+    // smaller than it was designed to be, and nothing about it looks broken.
+    const view = await page.evaluate(() => ({
+      layout: window.innerWidth,
+      visual: document.documentElement.clientWidth,
+    }));
+    expect(view.layout).toBe(view.visual);
+  });
+
   test(`${path} logs no console errors`, async ({ page }) => {
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));

@@ -29,8 +29,8 @@ export function CaseStudyHeaderBlock({ headingLevel = 1 }: { headingLevel?: Head
         </BlockHeading>
 
         <p className="mt-6 max-w-2xl text-base leading-relaxed text-cream/70 @xl:text-lg">
-          Pennine Dental were losing bookings at the third step. We rebuilt the flow around a
-          single screen with a live calendar, then rewrote the reminder emails to match.
+          Pennine Dental were losing bookings at the third step. We rebuilt the flow around a single
+          screen with a live calendar, then rewrote the reminder emails to match.
         </p>
 
         <dl className="mt-10 grid gap-6 border-t border-ink-line pt-8 @xl:grid-cols-4">

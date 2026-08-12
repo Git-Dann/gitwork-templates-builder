@@ -40,7 +40,7 @@ for (const path of PAGES) {
   });
 }
 
-test("/demo keeps a valid heading order across all eleven blocks", async ({ page }) => {
+test("/demo keeps a valid heading order across every block", async ({ page }) => {
   await page.goto("/demo");
   await page.waitForTimeout(1500);
 

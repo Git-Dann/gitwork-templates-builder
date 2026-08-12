@@ -71,9 +71,7 @@ export function BlockDialog({ block }: { block: BlockMeta }) {
         </DialogHeader>
 
         <div className="mt-6">
-          <h3 className="font-mono text-[0.7rem] uppercase tracking-[0.14em] text-muted">
-            Import
-          </h3>
+          <h3 className="font-mono text-[0.7rem] uppercase tracking-[0.14em] text-muted">Import</h3>
           <div className="mt-2.5 flex items-start gap-2">
             {/* Focusable because it scrolls sideways on narrow screens. */}
             <code

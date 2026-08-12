@@ -6,7 +6,7 @@ Next.js starters (SaaS, Portfolio, Marketing).
 Five routes:
 
 - `/` — the marketing page, with a WebGL hero and three Lottie animations.
-- `/demo` — the hub: the three demo sites, then every block on its own,
+- `/demo` — the hub: the three demo sites, then all 22 blocks on their own,
   rendered and interactive, with a device-width toggle.
 - `/preview/saas`, `/preview/portfolio`, `/preview/marketing` — each kit
   assembled into a complete site, dressed as a fictional client.
@@ -64,6 +64,13 @@ scripts/build-lottie.mjs  authors public/lottie/*.json from the palette
 ```
 
 ## Things worth knowing before you change something
+
+**"Add to Figma" is a button with no export behind it, on purpose.** The export is
+not built. `FigmaButton` is therefore a real, first-class button wherever a client
+would expect one — on every block in the gallery and on every demo site — and what
+it opens says the export is in build and what it will do when it exists. It does
+not spin, it does not fake a success state, and it does not do nothing. When the
+export is written, that component is the only thing that changes.
 
 **Blocks are code-split one chunk per block.** `registry.ts` holds metadata only
 and stays importable from a server component; `block-components.ts` maps block

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowUpRight, Monitor, Smartphone } from "lucide-react";
 
 import { BlockDialog } from "@/components/demo/block-dialog";
+import { FigmaButton } from "@/components/demo/figma-button";
 import { DeviceFrame, type Device } from "@/components/demo/device-frame";
 import { blockComponents } from "@/components/demo/block-components";
 import { blocksForKit, type BlockMeta } from "@/components/demo/registry";
@@ -29,24 +30,36 @@ function BlockPanel({ block, device }: { block: BlockMeta; device: Device }) {
           <h3 className="font-display text-lg leading-tight sm:text-xl">{block.name}</h3>
           <p className="mt-1 text-sm leading-relaxed text-muted">{block.summary}</p>
         </div>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
           {/* Component name is camelCase, so it opts out of the badge's uppercase. */}
           <Badge
             variant="outline"
             size="sm"
-            className="hidden normal-case tracking-normal md:inline-flex"
+            className="hidden normal-case tracking-normal lg:inline-flex"
           >
             {block.componentName}
           </Badge>
+          <FigmaButton target={`${block.name} — ${block.componentName}`} />
           <BlockDialog block={block} />
         </div>
       </header>
 
-      <DeviceFrame device={device} label={block.id}>
-        {/* Page is h1, kit tagline h2, block name h3 — so a block that would be
-            its page's h1 in a real build renders at h4 here. */}
-        <Component headingLevel={4} />
-      </DeviceFrame>
+      {/*
+        content-visibility, not a lazy mount. With 22 blocks the gallery paints an
+        enormous amount of off-screen DOM, and doubling the block count cost this
+        page nine Lighthouse points. The alternative — mounting each block when it
+        scrolls into view — would take the blocks out of the server-rendered HTML,
+        so a crawler and anyone without JavaScript would get empty frames. This
+        keeps every block in the document and only defers its rendering, and
+        contain-intrinsic-size keeps the scrollbar honest while it is skipped.
+      */}
+      <div className="[contain-intrinsic-size:auto_38rem] [content-visibility:auto]">
+        <DeviceFrame device={device} label={block.id}>
+          {/* Page is h1, kit tagline h2, block name h3 — so a block that would be
+              its page's h1 in a real build renders at h4 here. */}
+          <Component headingLevel={4} />
+        </DeviceFrame>
+      </div>
     </section>
   );
 }
@@ -126,9 +139,7 @@ export function DemoGallery() {
             {/* Stays an h2: the block names below are h3 and the blocks
                 themselves render at h4, which is as deep as BlockHeading goes. */}
             <h2 className="font-display text-xl">{item.tagline}</h2>
-            <p className="mt-2 max-w-2xl text-[0.95rem] leading-relaxed text-muted">
-              {item.blurb}
-            </p>
+            <p className="mt-2 max-w-2xl text-[0.95rem] leading-relaxed text-muted">{item.blurb}</p>
             <p className="mt-3 font-mono text-[0.7rem] uppercase tracking-[0.12em] text-muted">
               Best for: {item.bestFor}
             </p>

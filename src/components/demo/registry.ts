@@ -70,6 +70,51 @@ export const blocks: BlockMeta[] = [
   },
 
   {
+    id: "saas-logos",
+    kit: "saas",
+    name: "Logo wall",
+    summary: "Customer strip with the wordmarks set in type rather than fetched as files.",
+    componentName: "LogoWallBlock",
+    path: "src/components/blocks/saas/logo-wall-block.tsx",
+    interactions: ["Cells lift out of the grid on hover", "No image requests at all"],
+    caveat:
+      "Client names are invented and the strip says so. A real build swaps the type for supplied logo files in an img.",
+  },
+  {
+    id: "saas-spotlight",
+    kit: "saas",
+    name: "Feature spotlight",
+    summary: "Three capabilities behind a segmented control, each with its own drawn panel.",
+    componentName: "SpotlightBlock",
+    path: "src/components/blocks/saas/spotlight-block.tsx",
+    interactions: [
+      "Switch Deploys / Vitals / Access — the copy, the list and the panel all change",
+      "Buttons report aria-pressed and the panel is a polite live region",
+    ],
+    caveat: "The panels are drawn with divs and inline SVG, not screenshots of a real product.",
+  },
+  {
+    id: "saas-steps",
+    kit: "saas",
+    name: "Three steps",
+    summary: "Numbered onboarding sequence with a duration against each step.",
+    componentName: "StepsBlock",
+    path: "src/components/blocks/saas/steps-block.tsx",
+    interactions: ["An ordered list, so it still reads as a sequence with CSS off"],
+  },
+  {
+    id: "saas-cta",
+    kit: "saas",
+    name: "Closing CTA band",
+    summary: "Full-width sign-off with two CTAs and the offset decorative blocks.",
+    componentName: "CtaBandBlock",
+    path: "src/components/blocks/saas/cta-band-block.tsx",
+    interactions: ["Takes optional hrefs — a real page passes them, a specimen doesn't"],
+    caveat:
+      "With no hrefs the CTAs are plain buttons. Nothing here pretends to start a signup that doesn't exist.",
+  },
+
+  {
     id: "portfolio-grid",
     kit: "portfolio",
     name: "Project grid",
@@ -104,6 +149,44 @@ export const blocks: BlockMeta[] = [
       "Status pill flips between available and booked from a single flag",
       "The email CTA is a real mailto link",
     ],
+  },
+
+  {
+    id: "portfolio-quote",
+    kit: "portfolio",
+    name: "Client pull quote",
+    summary: "Oversized quote on coral with the three outcome figures under it.",
+    componentName: "PullQuoteBlock",
+    path: "src/components/blocks/portfolio/pull-quote-block.tsx",
+    interactions: ["figure/blockquote/figcaption, so the attribution belongs to the quote"],
+    caveat: "The client, the quote and the figures are invented.",
+  },
+  {
+    id: "portfolio-process",
+    kit: "portfolio",
+    name: "Process",
+    summary: "Four phases, each with a duration and what the client has to supply.",
+    componentName: "ProcessBlock",
+    path: "src/components/blocks/portfolio/process-block.tsx",
+    interactions: [
+      "An ordered list — the sequence is the content",
+      "Reflows from one column to three as the block widens",
+    ],
+  },
+  {
+    id: "portfolio-contact",
+    kit: "portfolio",
+    name: "Enquiry form",
+    summary: "Name, email, budget radios and a brief, with real validation.",
+    componentName: "ContactBlock",
+    path: "src/components/blocks/portfolio/contact-block.tsx",
+    interactions: [
+      "Submit it empty — three errors appear, each tied to its own field",
+      "Submit it filled — the tick animation plays once",
+      "Budget is a radio group, so it is arrow-key operable",
+    ],
+    caveat:
+      "Validation only. There is no inbox behind the demo and the success state says the enquiry went nowhere.",
   },
 
   {
@@ -151,6 +234,49 @@ export const blocks: BlockMeta[] = [
     ],
     caveat:
       "Validation only. There is no mailing list behind the demo and the block says so on success.",
+  },
+  {
+    id: "marketing-stats",
+    kit: "marketing",
+    name: "Figures band",
+    summary: "Four numbers at display size, for directly under a hero.",
+    componentName: "StatsBandBlock",
+    path: "src/components/blocks/marketing/stats-band-block.tsx",
+    interactions: ["A definition list, so each figure is bound to what it measures"],
+    caveat: "The figures describe a fictional event.",
+  },
+  {
+    id: "marketing-speakers",
+    kit: "marketing",
+    name: "Speaker cards",
+    summary: "Six people with initial-based avatars and their talk titles.",
+    componentName: "SpeakersBlock",
+    path: "src/components/blocks/marketing/speakers-block.tsx",
+    interactions: ["Cards lift on hover", "One, two, then three across as the block widens"],
+    caveat: "Speakers and talk titles are invented, and the block labels them as placeholders.",
+  },
+  {
+    id: "marketing-agenda",
+    kit: "marketing",
+    name: "Agenda",
+    summary: "A day's schedule with a whole-day / talks-only switch.",
+    componentName: "AgendaBlock",
+    path: "src/components/blocks/marketing/agenda-block.tsx",
+    interactions: [
+      "Switch to Talks only — the list is rebuilt, not hidden with CSS",
+      "The count above it updates with the filter",
+      "Every time is a machine-readable <time> element",
+    ],
+  },
+  {
+    id: "marketing-sponsors",
+    kit: "marketing",
+    name: "Sponsor tiers",
+    summary: "Three tiers, with the type scale carrying the hierarchy.",
+    componentName: "SponsorsBlock",
+    path: "src/components/blocks/marketing/sponsors-block.tsx",
+    interactions: ["Marks lift on hover", "Wraps rather than scrolling at any width"],
+    caveat: "Sponsor names are invented, as the block says underneath them.",
   },
 ];
 

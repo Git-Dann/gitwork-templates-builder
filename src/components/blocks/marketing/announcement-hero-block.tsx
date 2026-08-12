@@ -11,7 +11,13 @@ import { Button } from "@/components/ui/button";
  * decorative blocks are absolutely positioned with pointer-events-none so they
  * can never eat a click on the CTA.
  */
-export function AnnouncementHeroBlock({ headingLevel = 1 }: { headingLevel?: HeadingLevel }) {
+export function AnnouncementHeroBlock({
+  headingLevel = 1,
+  lineupHref,
+}: {
+  headingLevel?: HeadingLevel;
+  lineupHref?: string;
+}) {
   return (
     <div className="@container relative overflow-hidden bg-lime px-5 py-14 @xl:px-8 @xl:py-20">
       <div
@@ -57,9 +63,19 @@ export function AnnouncementHeroBlock({ headingLevel = 1 }: { headingLevel?: Hea
           <Button variant="primary" size="lg" type="button">
             Get a ticket — £95
           </Button>
-          <Button variant="outline" size="lg" type="button">
-            See the line-up
-          </Button>
+          {/* The ticket CTA stays a button: no demo can sell a ticket, and a
+              button that visibly does nothing is more honest than a link that
+              looks like it goes somewhere. "See the line-up" is different — where
+              the host page has an agenda, it can genuinely take you there. */}
+          {lineupHref ? (
+            <Button asChild variant="outline" size="lg">
+              <a href={lineupHref}>See the line-up</a>
+            </Button>
+          ) : (
+            <Button variant="outline" size="lg" type="button">
+              See the line-up
+            </Button>
+          )}
         </div>
 
         <p className="mt-6 font-mono text-[0.7rem] uppercase tracking-[0.12em] text-ink/75">

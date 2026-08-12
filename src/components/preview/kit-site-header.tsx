@@ -44,7 +44,13 @@ export function KitSiteHeader({ site }: { site: KitSite }) {
             <span className="font-display text-lg font-bold @xl:text-xl">{site.brand}</span>
           </a>
 
-          <nav aria-label={`${site.brand} sections`} className="hidden items-center gap-1 @xl:flex">
+          {/* @4xl, not @xl: with four or five sections the inline nav does not fit
+              beside the brand and the CTA until about 900px. Below that the menu
+              carries it. */}
+          <nav
+            aria-label={`${site.brand} sections`}
+            className="hidden items-center gap-1 @4xl:flex"
+          >
             {sections.map((section) => (
               <a
                 key={section.id}

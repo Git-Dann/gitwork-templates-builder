@@ -192,7 +192,10 @@ export function ProjectGridBlock({
           ))}
         </ul>
 
-        <p aria-live="polite" className="mt-6 font-mono text-[0.7rem] uppercase tracking-[0.12em] text-muted">
+        <p
+          aria-live="polite"
+          className="mt-6 font-mono text-[0.7rem] uppercase tracking-[0.12em] text-muted"
+        >
           Showing {shown.length} of {projects.length} projects
         </p>
       </div>

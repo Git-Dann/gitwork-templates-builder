@@ -32,6 +32,20 @@ export const blockComponents: Record<string, BlockComponent> = {
   "saas-comparison": dynamic(() =>
     import("@/components/blocks/saas/comparison-block").then((m) => m.ComparisonBlock),
   ),
+  "saas-logos": dynamic(() =>
+    import("@/components/blocks/saas/logo-wall-block").then((m) => m.LogoWallBlock),
+  ),
+  "saas-spotlight": dynamic(() =>
+    import("@/components/blocks/saas/spotlight-block").then((m) => m.SpotlightBlock),
+  ),
+  "saas-steps": dynamic(() =>
+    import("@/components/blocks/saas/steps-block").then((m) => m.StepsBlock),
+  ),
+  // Cast for the same reason as the work grid: this block's props are its two
+  // optional hrefs, not headingLevel. The gallery wants neither.
+  "saas-cta": dynamic(() =>
+    import("@/components/blocks/saas/cta-band-block").then((m) => m.CtaBandBlock as BlockComponent),
+  ),
   // Cast because this block takes a prop of its own (where a project card links
   // to) rather than headingLevel. The gallery wants the default, which is the
   // portfolio demo site's case study.
@@ -48,6 +62,15 @@ export const blockComponents: Record<string, BlockComponent> = {
   "portfolio-availability": dynamic(() =>
     import("@/components/blocks/portfolio/availability-block").then((m) => m.AvailabilityBlock),
   ),
+  "portfolio-quote": dynamic(() =>
+    import("@/components/blocks/portfolio/pull-quote-block").then((m) => m.PullQuoteBlock),
+  ),
+  "portfolio-process": dynamic(() =>
+    import("@/components/blocks/portfolio/process-block").then((m) => m.ProcessBlock),
+  ),
+  "portfolio-contact": dynamic(() =>
+    import("@/components/blocks/portfolio/contact-block").then((m) => m.ContactBlock),
+  ),
   "marketing-announcement": dynamic(() =>
     import("@/components/blocks/marketing/announcement-hero-block").then(
       (m) => m.AnnouncementHeroBlock,
@@ -63,5 +86,17 @@ export const blockComponents: Record<string, BlockComponent> = {
   ),
   "marketing-newsletter": dynamic(() =>
     import("@/components/blocks/marketing/newsletter-block").then((m) => m.NewsletterBlock),
+  ),
+  "marketing-stats": dynamic(() =>
+    import("@/components/blocks/marketing/stats-band-block").then((m) => m.StatsBandBlock),
+  ),
+  "marketing-speakers": dynamic(() =>
+    import("@/components/blocks/marketing/speakers-block").then((m) => m.SpeakersBlock),
+  ),
+  "marketing-agenda": dynamic(() =>
+    import("@/components/blocks/marketing/agenda-block").then((m) => m.AgendaBlock),
+  ),
+  "marketing-sponsors": dynamic(() =>
+    import("@/components/blocks/marketing/sponsors-block").then((m) => m.SponsorsBlock),
   ),
 };

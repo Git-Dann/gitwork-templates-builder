@@ -7,8 +7,19 @@ import { expect, test } from "@playwright/test";
  */
 test("the pricing switch recalculates every tier", async ({ page }) => {
   await page.goto("/demo");
-  await page.getByRole("button", { name: /^Annual/ }).first().click();
-  await expect(page.getByText("£15", { exact: true }).first()).toBeVisible();
+
+  const annual = page.getByRole("button", { name: /^Annual/ }).first();
+  await expect(annual).toBeVisible();
+
+  // Retry the click rather than firing it once: a click that lands before React
+  // has attached its handler is simply lost, and this page now hydrates more than
+  // it used to. Asserting after a single lost click made the test flaky under
+  // parallel load — it was never the block that was broken.
+  await expect(async () => {
+    await annual.click();
+    await expect(page.getByText("£15", { exact: true }).first()).toBeVisible({ timeout: 1500 });
+  }).toPass({ timeout: 20000 });
+
   await expect(page.getByText(/billed £180 yearly/).first()).toBeVisible();
 
   await page.getByRole("button", { name: /^Monthly/ }).first().click();

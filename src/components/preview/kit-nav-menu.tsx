@@ -31,7 +31,7 @@ export function KitNavMenu({ site }: { site: KitSite }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
-        className="grid size-10 place-items-center rounded-sm border-2 border-current text-current transition-opacity duration-150 hover:opacity-70 @xl:hidden"
+        className="grid size-10 place-items-center rounded-sm border-2 border-current text-current transition-opacity duration-150 hover:opacity-70 @4xl:hidden"
         aria-label={`Open the ${site.brand} menu`}
       >
         <Menu className="size-4" aria-hidden="true" />

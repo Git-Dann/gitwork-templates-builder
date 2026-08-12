@@ -71,10 +71,7 @@ export function DeviceFrame({
             stop — otherwise a keyboard user cannot reach the rest of a block
             that has no focusable element of its own. */}
         <div
-          className={cn(
-            "@container",
-            isMobile && "h-[34rem] overflow-y-auto overscroll-contain",
-          )}
+          className={cn("@container", isMobile && "h-[34rem] overflow-y-auto overscroll-contain")}
           {...(isMobile
             ? { role: "region", tabIndex: 0, "aria-label": `${label} preview, scrollable` }
             : {})}

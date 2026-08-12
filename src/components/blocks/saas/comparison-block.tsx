@@ -56,11 +56,24 @@ export function ComparisonBlock() {
             without a mouse simply cannot see the columns that are off-screen.
             tabIndex makes it focusable and scrollable with the arrow keys; the
             role and label mean the focus stop announces what it is. */}
+        {/*
+          contain:paint is not decoration. Without it the table's 34rem min-width
+          leaks into the *document's* scroll extent even though this wrapper clips
+          it — and a mobile browser answers that by widening its layout viewport to
+          fit, so a 375px phone renders a 486px page and every word on it comes out
+          at 77% of the size it was designed at. Nothing looks broken; it just
+          looks small, which is why it survived this long. Paint containment stops
+          the contribution escaping. overflow-x:auto alone does not, and neither
+          does an overflow-hidden ancestor — the demo gallery's device frame has
+          one and /demo was widening to 522px.
+
+          e2e/tests/layout.spec.ts asserts the layout viewport never widens.
+        */}
         <div
           role="region"
           aria-label="Plan comparison, scrollable"
           tabIndex={0}
-          className="mt-8 overflow-x-auto rounded-3xl border-2 border-ink bg-paper"
+          className="mt-8 overflow-x-auto rounded-3xl border-2 border-ink bg-paper [contain:paint]"
         >
           <table className="w-full min-w-[34rem] border-collapse text-left">
             <caption className="sr-only">
