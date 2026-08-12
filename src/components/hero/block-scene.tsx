@@ -46,6 +46,7 @@ type BlockSpec = {
 
 const GAP = 0.62;
 
+
 const ASSEMBLED: BlockSpec[] = [
   { at: [-GAP, -GAP, -GAP], from: [-6.5, -3.2, -5], color: "#6c4cf2", depth: 0.5 },
   { at: [GAP, -GAP, -GAP], from: [6.2, -4.4, -4.4], color: "#3fc6e8", depth: 0.45 },
@@ -57,8 +58,70 @@ const ASSEMBLED: BlockSpec[] = [
   { at: [GAP, GAP, GAP], from: [7, 3.4, 4.4], color: "#3fc6e8", depth: 1 },
 ];
 
-/** The odd one out — the block being swapped in. */
-const SWAP_BLOCK = { at: [1.95, 1.05, 0.35] as const, color: "#c8f250", scale: 0.8 };
+/**
+ * The odd one out — the block being swapped in.
+ *
+ * Placed up-and-right rather than straight out to the side. The canvas is
+ * square, and a cube with a block beside it is a wide, short composition: it
+ * left a quarter of the frame empty underneath and pushed the ninth block into
+ * the right edge. On the diagonal it uses the corner that was dead space and the
+ * whole group reads roughly square.
+ */
+const SWAP_BLOCK = { at: [1.22, 1.18, 0.3] as const, color: "#c8f250", scale: 0.8 };
+
+const BLOCK_SIZE = 1.15;
+const GROUP_SCALE = 1.02;
+
+/**
+ * How far the scene can ever reach from its centre, in world units.
+ *
+ * Derived rather than eyeballed, because eyeballing is what put the ninth block
+ * through the edge of the frame: it only clipped at certain rotations, so it
+ * looked fine in a screenshot and broken in motion. Worst case for the cube is a
+ * corner block rotated 45 degrees about Y; worst case overall is the ninth
+ * block, which also drifts vertically under Float.
+ */
+const FLOAT_SLACK = 0.4;
+
+/** Half-diagonal for a cube spinning about one axis, and about two. */
+const halfDiagonal2d = (size: number) => (size * Math.SQRT2) / 2;
+const halfDiagonal3d = (size: number) => (size * Math.sqrt(3)) / 2;
+
+const CONTENT_RADIUS =
+  GROUP_SCALE *
+  Math.max(
+    // Cube blocks turn about Y only.
+    Math.hypot(GAP, GAP) + halfDiagonal2d(BLOCK_SIZE),
+    // The ninth block turns about X and Y, and drifts under Float.
+    Math.hypot(SWAP_BLOCK.at[0], SWAP_BLOCK.at[1] + FLOAT_SLACK) +
+      halfDiagonal3d(BLOCK_SIZE * SWAP_BLOCK.scale),
+  );
+
+const FOV = 40;
+
+/**
+ * Camera distance that fits CONTENT_RADIUS with room to spare.
+ *
+ * Kept tight (8%) on purpose. A generous margin guarantees no clipping but
+ * retreats the camera and leaves the object small and lost in the frame, which
+ * looks no better than clipping it. The composition above is what was tightened
+ * instead — the ninth block sits closer in, so the whole group fits without the
+ * camera having to back off.
+ */
+const SAFE_MARGIN = 1.08;
+const CAMERA_Z =
+  (CONTENT_RADIUS * SAFE_MARGIN) / Math.tan((FOV / 2) * (Math.PI / 180)) + SWAP_BLOCK.at[2];
+
+/**
+ * Resting rotation, and how far it swings either side of it.
+ *
+ * The spin used to run continuously, which meant it periodically presented a
+ * face straight at the camera — eight blocks flattening into a 2x2 grid of
+ * squares, which is the single thing that made the scene look cheap. It now
+ * oscillates around a three-quarter view instead, so two faces and the tops are
+ * always visible and the object always reads as solid.
+ */
+const YAW = { base: 0.68, swing: 0.3, period: 13 };
 
 /** Assembly timing, in seconds. */
 const FLY_IN = { duration: 1.15, stagger: 0.075 };
@@ -95,23 +158,27 @@ function Blocks({
   const meshes = React.useRef<(Mesh | null)[]>([]);
   const start = React.useRef<number | null>(null);
 
-  useFrame((state, delta) => {
+  useFrame((state) => {
     const p = pointer.current;
     const scrolled = progress.current;
     start.current ??= state.clock.elapsedTime;
     const since = state.clock.elapsedTime - start.current;
 
     if (tilt.current) {
-      tilt.current.rotation.x = MathUtils.lerp(tilt.current.rotation.x, -0.18 + p.y * 0.26, 0.05);
-      tilt.current.rotation.y = MathUtils.lerp(tilt.current.rotation.y, p.x * 0.34, 0.05);
+      // Looking down on it a little more than before: seeing the top faces is
+      // most of what stops a cube reading as flat squares.
+      tilt.current.rotation.x = MathUtils.lerp(tilt.current.rotation.x, -0.26 + p.y * 0.22, 0.05);
+      // Deliberately small on Y: a bigger value could cancel the yaw above and
+      // swing the object face-on, which is what it must never do.
+      tilt.current.rotation.y = MathUtils.lerp(tilt.current.rotation.y, p.x * 0.16, 0.05);
       tilt.current.rotation.z = MathUtils.lerp(tilt.current.rotation.z, p.x * -0.05, 0.05);
     }
 
-    // The spin eases up as the assembly finishes rather than starting at full
-    // speed, so the two motions don't fight each other on load.
+    // Eased in as the assembly finishes, so the two motions don't fight on load.
     if (spin.current) {
       const settled = Math.min(since / (FLY_IN.duration + 0.6), 1);
-      spin.current.rotation.y += delta * 0.17 * settled;
+      const swing = Math.sin((state.clock.elapsedTime / YAW.period) * Math.PI * 2) * YAW.swing;
+      spin.current.rotation.y = YAW.base * settled + swing * settled;
     }
 
     const spread = 1 + scrolled * 1.35;
@@ -155,7 +222,7 @@ function Blocks({
   });
 
   return (
-    <group ref={tilt} scale={1.02} position={[-0.35, 0, 0]}>
+    <group ref={tilt} scale={GROUP_SCALE} position={[-0.24, -0.18, 0]}>
       <group ref={spin}>
         {ASSEMBLED.map((block, i) => (
           <mesh
@@ -260,7 +327,7 @@ export default function BlockScene() {
         // 'never' while off screen: no GPU work for a hero nobody is looking at.
         frameloop={visible ? "always" : "never"}
         dpr={dpr}
-        camera={{ position: [0, 0, 7.4], fov: 40 }}
+        camera={{ position: [0, 0, CAMERA_Z], fov: FOV }}
         gl={{
           antialias: profile.antialias,
           alpha: true,

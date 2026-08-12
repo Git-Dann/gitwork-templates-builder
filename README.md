@@ -91,6 +91,18 @@ The cost, measured rather than estimated:
 
 `/demo` is unaffected (92 mobile, 100 desktop) because it has no scene.
 
+The camera distance is *derived* from the composition, not hand-set:
+`CONTENT_RADIUS` is computed from the block layout — including the worst-case
+rotation of each block and the ninth block's Float drift — and the camera is
+placed to fit it with an 8% margin. Move a block and the framing follows. This
+matters because the previous hand-set distance only clipped at certain
+rotations, so it looked fine in a screenshot and broken in motion.
+
+The yaw oscillates around a three-quarter view rather than rotating
+continuously, for the same reason: a full rotation periodically presents a face
+straight at the camera, and eight blocks flattened into a 2x2 grid of squares is
+what makes the scene look cheap.
+
 Two things to know before touching this:
 
 *Lighthouse emulates a touch-capable device even in its desktop configuration.*

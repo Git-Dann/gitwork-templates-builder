@@ -96,8 +96,10 @@ export function Hero() {
         </div>
 
         {/* Capped on small screens so the object never pushes the CTAs below the
-            fold on a 375px phone. */}
-        <div className="mx-auto w-full max-w-[19rem] sm:max-w-[24rem] lg:max-w-none">
+            fold on a 375px phone — but close to the full gutter width, because the
+            scene's framing leaves a margin of its own and a small canvas on top of
+            that leaves the object looking lost. */}
+        <div className="mx-auto w-full max-w-[21rem] sm:max-w-[26rem] lg:max-w-none">
           <HeroVisual />
         </div>
       </div>
