@@ -19,7 +19,19 @@ const metrics = [
 
 const bars = [38, 52, 44, 68, 61, 82, 74, 96];
 
-export function SaasHeroBlock({ headingLevel = 1 }: { headingLevel?: HeadingLevel }) {
+/**
+ * `primaryHref` exists so the first CTA can point at the next step when the host
+ * page has one — the SaaS demo site passes "#pricing". Without it the button is a
+ * plain button: there is no signup behind this demo, and a button that visibly
+ * does nothing is more honest than a link that appears to go somewhere.
+ */
+export function SaasHeroBlock({
+  headingLevel = 1,
+  primaryHref,
+}: {
+  headingLevel?: HeadingLevel;
+  primaryHref?: string;
+}) {
   return (
     <div className="@container grain bg-ink px-5 py-12 text-cream @xl:px-8 @xl:py-16">
       <div className="mx-auto grid max-w-5xl items-center gap-10 @3xl:grid-cols-[1.1fr_0.9fr]">
@@ -37,10 +49,19 @@ export function SaasHeroBlock({ headingLevel = 1 }: { headingLevel?: HeadingLeve
           </p>
 
           <div className="mt-8 flex flex-col gap-3 @sm:flex-row @sm:items-center">
-            <Button variant="lime" size="lg" type="button">
-              Start building
-              <ArrowRight aria-hidden="true" />
-            </Button>
+            {primaryHref ? (
+              <Button asChild variant="lime" size="lg">
+                <a href={primaryHref}>
+                  Start building
+                  <ArrowRight aria-hidden="true" />
+                </a>
+              </Button>
+            ) : (
+              <Button variant="lime" size="lg" type="button">
+                Start building
+                <ArrowRight aria-hidden="true" />
+              </Button>
+            )}
             <Button variant="outlineLight" size="lg" type="button">
               <Play aria-hidden="true" />
               Watch the 2-min tour

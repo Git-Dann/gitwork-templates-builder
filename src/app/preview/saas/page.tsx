@@ -19,7 +19,11 @@ export default function SaasPreviewPage() {
     <KitSite
       site={site}
       blocks={{
-        "saas-hero": SaasHeroBlock,
+        // The hero's CTA has somewhere real to go on this page: the pricing
+        // section below it, which is also where the header's CTA points.
+        "saas-hero": ({ headingLevel }) => (
+          <SaasHeroBlock headingLevel={headingLevel} primaryHref="#pricing" />
+        ),
         "saas-features": FeatureGridBlock,
         "saas-pricing": PricingBlock,
         "saas-comparison": ComparisonBlock,
