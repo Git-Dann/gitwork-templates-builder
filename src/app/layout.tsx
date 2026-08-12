@@ -1,7 +1,5 @@
 import type { Metadata, Viewport } from "next";
 
-import { SiteHeader } from "@/components/site/site-header";
-import { SiteFooter } from "@/components/site/site-footer";
 import { fontVariables } from "@/lib/fonts";
 import { site } from "@/lib/site";
 
@@ -61,15 +59,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </noscript>
       </head>
       <body className="min-h-dvh antialiased">
+        {/* Every layout below provides the #main landmark this points at: the
+            (site) group, the /preview group, and not-found.tsx. */}
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-100 focus:rounded-sm focus:border-2 focus:border-ink focus:bg-lime focus:px-5 focus:py-2.5 focus:font-semibold focus:text-ink"
         >
           Skip to content
         </a>
-        <SiteHeader />
-        <main id="main">{children}</main>
-        <SiteFooter />
+        {children}
       </body>
     </html>
   );

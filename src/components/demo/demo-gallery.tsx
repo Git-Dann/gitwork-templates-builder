@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { Monitor, Smartphone } from "lucide-react";
+import Link from "next/link";
+import { ArrowUpRight, Monitor, Smartphone } from "lucide-react";
 
 import { BlockDialog } from "@/components/demo/block-dialog";
 import { DeviceFrame, type Device } from "@/components/demo/device-frame";
@@ -122,6 +123,8 @@ export function DemoGallery() {
       {kits.map((item) => (
         <TabsContent key={item.id} value={item.id} className="pt-8">
           <div className="rounded-3xl border-2 border-dashed border-ink/20 bg-cream-deep px-5 py-5">
+            {/* Stays an h2: the block names below are h3 and the blocks
+                themselves render at h4, which is as deep as BlockHeading goes. */}
             <h2 className="font-display text-xl">{item.tagline}</h2>
             <p className="mt-2 max-w-2xl text-[0.95rem] leading-relaxed text-muted">
               {item.blurb}
@@ -129,6 +132,18 @@ export function DemoGallery() {
             <p className="mt-3 font-mono text-[0.7rem] uppercase tracking-[0.12em] text-muted">
               Best for: {item.bestFor}
             </p>
+            <Link
+              href={`/preview/${item.id}`}
+              // violet-deep, not violet: on cream-deep the lighter violet lands at
+              // 4.48 against a 4.5 requirement.
+              className="group mt-5 inline-flex items-center gap-1.5 font-semibold text-violet-deep underline decoration-2 underline-offset-4 transition-colors hover:text-ink"
+            >
+              See these blocks as a whole site
+              <ArrowUpRight
+                className="size-4 transition-[translate] duration-200 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                aria-hidden="true"
+              />
+            </Link>
           </div>
 
           <div className="mt-6 flex flex-col gap-6">

@@ -3,10 +3,13 @@
 Marketing and live-demo site for Launch Kit, Gitwork's set of production-ready
 Next.js starters (SaaS, Portfolio, Marketing).
 
-Two routes:
+Five routes:
 
 - `/` — the marketing page, with a WebGL hero and three Lottie animations.
-- `/demo` — every block, rendered and interactive, with a device-width toggle.
+- `/demo` — the hub: the three demo sites, then every block on its own,
+  rendered and interactive, with a device-width toggle.
+- `/preview/saas`, `/preview/portfolio`, `/preview/marketing` — each kit
+  assembled into a complete site, dressed as a fictional client.
 
 ## Running it
 
@@ -43,16 +46,20 @@ the suite on every push.
 
 ```
 src/
-  app/                    routes, metadata, sitemap/robots, icons
+  app/
+    (site)/               / and /demo — the pages that wear Launch Kit's chrome
+    preview/<kit>/        the demo sites, which deliberately do not
+    layout.tsx            html, fonts, skip link — no header or footer
   components/
     blocks/               the product itself — the kit blocks, by kit
     demo/                 gallery chrome: registry, device frame, block dialog
     hero/                 3D scene, its static twin, and the loader that picks
     marketing/            homepage sections
     motion/               reveal, Lottie player, count-up — all reduced-motion aware
+    preview/              demo-site chrome: preview bar, kit header/footer, nav
     site/                 header, footer, wordmark, section heading
     ui/                   shadcn-style primitives, restyled to the palette
-  lib/                    tokens-adjacent helpers, kit metadata, fonts
+  lib/                    tokens-adjacent helpers, kit metadata, demo-site recipes, fonts
 scripts/build-lottie.mjs  authors public/lottie/*.json from the palette
 ```
 
@@ -63,11 +70,38 @@ and stays importable from a server component; `block-components.ts` maps block
 ids to `next/dynamic` imports. Only the active kit's blocks are downloaded — the
 alternative put seven blocks nobody had opened into the page bundle.
 
+**The demo sites are why the chrome lives in a route group.** `/preview/<kit>`
+pretends to be a client's own site — its own header, nav, footer and brand — so
+Launch Kit's header and footer moved out of the root layout into `app/(site)/`.
+Putting them back in the root layout would silently stack a Gitwork header above
+a fictional client's one; `e2e/tests/preview.spec.ts` fails if it happens. The
+root `not-found.tsx` wears the chrome itself, because Next resolves the global 404
+against the root layout.
+
+Two rules keep those pages honest, and both are tested:
+
+*No link may go nowhere.* Every nav and footer entry is either an anchor to a
+section that exists on that page or a real route. The work grid's cards used to be
+`href="#"` with `preventDefault` — a live-looking link to nothing — and now take a
+`caseStudyHref` (the portfolio demo site passes `#top`, its own case study).
+
+*Nothing pretends to be a real company.* The brands are invented, the bar above
+the site says so before you scroll, and the site's own footer repeats it.
+
+The page recipes — brand, surfaces, section order, nav labels — are data in
+`lib/kit-sites.ts`. Each preview route statically imports only its own kit's
+blocks, so the SaaS demo site never ships the Portfolio components.
+
 **Blocks use container queries, not viewport breakpoints.** `@xl:grid-cols-2`,
 not `md:grid-cols-2`. This is what makes the demo's mobile toggle honest — the
 blocks reflow to the width of their frame rather than the width of the window.
 If you add a block, keep to `@`-prefixed variants inside it. Gallery chrome
 outside the frame uses normal breakpoints.
+
+The demo sites' own header and footer follow the same rule, because the width
+toggle there narrows the whole column: at phone width the site's inline nav folds
+into its own working menu, which it could not do on a viewport breakpoint. The
+preview bar above it is Gitwork's chrome, so that one uses normal breakpoints.
 
 **Animations are on a short leash.** Each one answers a question: the hero
 assembles because the product is "parts you already have"; the header mark comes
@@ -203,4 +237,6 @@ are correct with no configuration whatever the project is named. Set
 The stats, client names and testimonial in the homepage "Traction" section are
 invented, and labelled as such in the UI. Block content across `/demo` is
 illustrative — the demo dialog for each block spells out what it does and
-doesn't do. Replace both before this is used in a client pitch.
+doesn't do. The three demo sites go further: Northwind, Ellis Hart and Frontier
+are fictional companies, and the bar above each page and its own footer both say
+so. Replace all of it before this is used in a client pitch.

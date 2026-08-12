@@ -107,7 +107,23 @@ function Motif({ kind }: { kind: "arcs" | "grid" | "wave" }) {
   );
 }
 
-export function ProjectGridBlock() {
+/**
+ * Where a card goes when you click it.
+ *
+ * In a client build each project carries its own case-study URL. Here there is
+ * one case study to point at, so the destination is a single prop: the portfolio
+ * demo site passes "#top", which is its own case-study header, and anywhere else
+ * the card links to that page. It used to be `href="#"` with preventDefault —
+ * a link that looked live and went nowhere, which is the one thing these demos
+ * are not allowed to do.
+ */
+const DEFAULT_CASE_STUDY = "/preview/portfolio#top";
+
+export function ProjectGridBlock({
+  caseStudyHref = DEFAULT_CASE_STUDY,
+}: {
+  caseStudyHref?: string;
+}) {
   const [active, setActive] = React.useState<(typeof filters)[number]>("All");
   const shown = active === "All" ? projects : projects.filter((p) => p.discipline === active);
 
@@ -147,8 +163,7 @@ export function ProjectGridBlock() {
           {shown.map((project) => (
             <li key={project.title}>
               <a
-                href="#"
-                onClick={(event) => event.preventDefault()}
+                href={caseStudyHref}
                 className="group flex h-full flex-col overflow-hidden rounded-3xl border-2 border-ink bg-paper transition-[translate,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:shadow-hard"
               >
                 <div

@@ -78,7 +78,7 @@ export const blocks: BlockMeta[] = [
     path: "src/components/blocks/portfolio/project-grid-block.tsx",
     interactions: [
       "Filter by discipline — the grid and the count both update",
-      "Cards lift on hover and are keyboard reachable",
+      "Cards are real links to the case study, and lift on hover",
     ],
     caveat:
       "Thumbnails are CSS gradients with an SVG motif. A real build swaps them for next/image.",

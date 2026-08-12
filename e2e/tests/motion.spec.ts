@@ -50,7 +50,7 @@ test.describe("reduced motion", () => {
   test("the hero headline and CTAs are readable", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.getByRole("link", { name: /Play with the blocks/i })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Walk through a demo site/i })).toBeVisible();
   });
 });
 

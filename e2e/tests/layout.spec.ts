@@ -1,12 +1,17 @@
 import { expect, test } from "@playwright/test";
 
-const PAGES = ["/", "/demo"];
+const PAGES = ["/", "/demo", "/preview/saas", "/preview/portfolio", "/preview/marketing"];
 
 /**
- * documentElement.scrollWidth over-reports when a clipped scroll container holds
- * wider content — the demo's comparison table sets a min-width inside an
- * overflow-x-auto wrapper and trips it. The honest test is whether the page can
- * actually be scrolled sideways.
+ * body.scrollWidth is not a usable measure here: the comparison table sets a
+ * min-width inside an overflow-x-auto wrapper, and that inflates the figure even
+ * though the content is clipped and the page cannot move. It reads as a failure on
+ * /preview/saas, where the table sits directly in the page, and as a pass on
+ * /demo, where the device frame happens to clip it — the same markup, two answers.
+ *
+ * So the test asks the two questions a reader would actually notice: can the page
+ * be dragged sideways, and is anything sticking out past the right edge that is
+ * not inside something built to scroll.
  */
 for (const path of PAGES) {
   test(`${path} never scrolls sideways`, async ({ page }) => {
@@ -23,11 +28,31 @@ for (const path of PAGES) {
         await new Promise((r) => setTimeout(r, 60));
         maxX = Math.max(maxX, Math.round(window.scrollX));
       }
-      return { maxX, bodyWidth: document.body.scrollWidth, viewport: de.clientWidth };
+
+      window.scrollTo(0, 0);
+      await new Promise((r) => setTimeout(r, 80));
+
+      const contained = (el: Element) => {
+        for (let p = el.parentElement; p; p = p.parentElement) {
+          const overflow = getComputedStyle(p).overflowX;
+          if (overflow === "auto" || overflow === "scroll" || overflow === "hidden") return true;
+        }
+        return false;
+      };
+
+      const overhanging = [...document.querySelectorAll("body *")]
+        .filter((el) => {
+          const rect = el.getBoundingClientRect();
+          return rect.width > 0 && rect.right > window.innerWidth + 1 && !contained(el);
+        })
+        .slice(0, 4)
+        .map((el) => `${el.tagName}.${el.className?.toString?.().slice(0, 60)}`);
+
+      return { maxX, overhanging };
     });
 
     expect(result.maxX).toBe(0);
-    expect(result.bodyWidth).toBeLessThanOrEqual(result.viewport + 1);
+    expect(result.overhanging).toEqual([]);
   });
 
   test(`${path} logs no console errors`, async ({ page }) => {

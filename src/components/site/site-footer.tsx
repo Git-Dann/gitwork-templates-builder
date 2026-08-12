@@ -6,11 +6,11 @@ import { site } from "@/lib/site";
 
 const columns = [
   {
-    heading: "Kits",
+    heading: "Demo sites",
     links: [
-      { label: "SaaS", href: "/demo#saas" },
-      { label: "Portfolio", href: "/demo#portfolio" },
-      { label: "Marketing", href: "/demo#marketing" },
+      { label: "SaaS", href: "/preview/saas" },
+      { label: "Portfolio", href: "/preview/portfolio" },
+      { label: "Marketing", href: "/preview/marketing" },
     ],
   },
   {

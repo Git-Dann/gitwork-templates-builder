@@ -10,7 +10,7 @@ import { expect, test } from "@playwright/test";
  * their own h1 inside the gallery, and an aria-label on the wordmark that did
  * not contain its own visible text. All three are in axe's default rule set.
  */
-const PAGES = ["/", "/demo"];
+const PAGES = ["/", "/demo", "/preview/saas", "/preview/portfolio", "/preview/marketing"];
 
 for (const path of PAGES) {
   test(`${path} has no WCAG A/AA violations`, async ({ page }) => {

@@ -32,8 +32,13 @@ export const blockComponents: Record<string, BlockComponent> = {
   "saas-comparison": dynamic(() =>
     import("@/components/blocks/saas/comparison-block").then((m) => m.ComparisonBlock),
   ),
+  // Cast because this block takes a prop of its own (where a project card links
+  // to) rather than headingLevel. The gallery wants the default, which is the
+  // portfolio demo site's case study.
   "portfolio-grid": dynamic(() =>
-    import("@/components/blocks/portfolio/project-grid-block").then((m) => m.ProjectGridBlock),
+    import("@/components/blocks/portfolio/project-grid-block").then(
+      (m) => m.ProjectGridBlock as BlockComponent,
+    ),
   ),
   "portfolio-case-study": dynamic(() =>
     import("@/components/blocks/portfolio/case-study-header-block").then(

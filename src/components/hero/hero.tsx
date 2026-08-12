@@ -66,19 +66,19 @@ export function Hero() {
 
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-cream/75 md:text-xl">
             Launch Kit is our set of production-ready Next.js starters — SaaS, portfolio,
-            marketing. Real blocks, typed end to end, accessible out of the box. Pick a kit, swap
-            the content, ship on Friday.
+            marketing. Three whole demo sites you can walk through, and every block behind them
+            running live. Pick a kit, swap the content, ship on Friday.
           </p>
 
           <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
             <Button asChild variant="lime" size="lg">
-              <Link href="/demo">
-                Play with the blocks
+              <Link href="/preview/saas">
+                Walk through a demo site
                 <ArrowRight aria-hidden="true" />
               </Link>
             </Button>
             <Button asChild variant="outlineLight" size="lg">
-              <Link href="#how">See how it works</Link>
+              <Link href="/demo">Every block, live</Link>
             </Button>
           </div>
 

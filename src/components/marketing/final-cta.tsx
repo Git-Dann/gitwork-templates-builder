@@ -27,13 +27,13 @@ export function FinalCta() {
                 Your next client site is mostly already built.
               </h2>
               <p className="mx-auto mt-5 max-w-lg text-lg leading-relaxed text-ink/75">
-                Open the demo, poke at the real blocks, and see whether it would have saved you
-                three weeks on the last one.
+                Walk through a whole site built from a kit, poke at the blocks underneath it, and see
+                whether it would have saved you three weeks on the last one.
               </p>
               <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
                 <Button asChild variant="primary" size="lg">
                   <Link href="/demo">
-                    Open the live demo
+                    Sites and blocks, live
                     <ArrowRight aria-hidden="true" />
                   </Link>
                 </Button>
