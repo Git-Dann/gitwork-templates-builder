@@ -12,6 +12,7 @@ import {
   type Doc,
   type ThemeColors,
 } from "@/lib/builder/types";
+import { styles } from "@/lib/styles";
 import { cn } from "@/lib/utils";
 
 const LABELS: Record<string, string> = {
@@ -232,6 +233,48 @@ export function Inspector({
           )
         ) : (
           <div className="flex flex-col gap-6">
+            <div>
+              <p className="font-mono text-[0.62rem] uppercase tracking-[0.12em] text-cream/55">
+                Start from a style
+              </p>
+              {/* The same four presets the demo sites use. Applying one sets the
+                  palette and the radius — both of which stay editable underneath —
+                  and records the id, because the fonts and heading tracking it also
+                  carries are not modelled here and would otherwise be lost the
+                  moment someone nudged a swatch. */}
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                {styles.map((style) => {
+                  const active = doc.theme.style === style.id;
+                  return (
+                    <button
+                      key={style.id}
+                      type="button"
+                      onClick={() => dispatch({ type: "applyStyle", id: style.id })}
+                      aria-pressed={active}
+                      className={cn(
+                        "flex flex-col gap-2 rounded-sm border-2 px-3 py-2.5 text-left transition-colors",
+                        active ? "border-lime bg-lime/10" : "border-ink-line hover:border-cream/40",
+                      )}
+                    >
+                      <span className="flex overflow-hidden rounded-xs" aria-hidden="true">
+                        {style.swatch.map((colour) => (
+                          <span
+                            key={colour}
+                            className="h-3 flex-1"
+                            style={{ background: colour }}
+                          />
+                        ))}
+                      </span>
+                      <span className="text-sm font-semibold leading-tight">{style.name}</span>
+                      <span className="font-mono text-[0.55rem] uppercase leading-tight tracking-[0.08em] text-cream/55">
+                        {style.fonts}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             <div>
               <p className="font-mono text-[0.62rem] uppercase tracking-[0.12em] text-cream/55">
                 Palette

@@ -107,6 +107,18 @@ is what makes it impossible for a device frame to end up in a built page, and
 app view the width control becomes the device picker, because a device frame at
 "full width" means nothing.
 
+**The style presets are in the Theme panel too.** The same four systems the demo
+sites use, as a "start from a style" grid above the palette. Applying one sets the
+colours and the radius, both of which stay editable underneath — so a preset is a
+starting point rather than a mode you are stuck in.
+
+The document stores the style id alongside the colours, which is the part worth
+knowing. A style also carries fonts, heading tracking and a weight, and none of
+those are modelled in the editable theme; without the id they would revert the
+moment someone reloaded or nudged a swatch. `themeVars()` therefore merges the
+style's typography first and the editable colours over the top, so the two cannot
+fight.
+
 **Blocks are inert while editing.** Clicking a tab inside a block would reshuffle
 the thing you were about to type into, and would move the structural keys under
 your feet. Preview mode hands interactivity back.
@@ -122,6 +134,13 @@ one that tells you where they went.
 The export also strips the editor's own furniture — the selection outline, and the
 classes that make a block's controls inert. Leaving those in would ship a page
 whose every link and button is dead, which looks perfect in a screenshot.
+
+It embeds only the faces the canvas is actually set in. The site declares seven
+families so any preset can be applied without a rebuild, and inlining all of them
+took a 530KB export to 1.09MB. `staticHtml` reads the computed `font-family` off
+the canvas and passes the set down, so `@font-face` blocks for unused families keep
+their absolute URL instead: the worst case is a page that wants the network for a
+font it is not using, rather than a page with no fonts at all.
 
 **A design lives in two places, neither of them a database.** localStorage keeps
 what you were working on; the URL hash carries an entire document, so a design can
@@ -172,6 +191,35 @@ bar changes colour, because it is the canary for the whole class of problem.
 **"Import design" is a button with no importer behind it**, on the same terms as Add
 to Figma: it says it is not built, describes what it will accept, and does not open
 a file picker it cannot honour.
+
+**The same four presets are in the builder**, under Theme — see above for why the
+document has to remember which one, rather than just the colours it produced.
+
+## The chrome at phone width
+
+The bars above the demo sites and above the builder are Gitwork's, not the client's,
+so they use viewport breakpoints while everything inside uses container queries.
+Both were laid out for a desktop and both broke on a phone in the same way — not by
+overflowing, which is easy to see, but by quietly running out of room:
+
+- The preview bar put three site names, the style menu, Add to Figma and the width
+  toggle in one row. Below `md` the names were clipped mid-word inside their own
+  `overflow-x-auto`, which reads as broken rather than as scrollable. They fold into
+  `SiteMenu` instead, and Add to Figma drops out — it is on every block in the
+  gallery already.
+- The builder toolbar wrapped to three rows. Undo/redo, the width toggle and Share
+  are hidden below `md`; Preview and App become icon-only below `sm`, with labels.
+
+Worth keeping in mind if you add a control to either: there is no spare width, and
+Chromium will happily shrink a flex row past legibility rather than wrap it.
+
+The one genuine overflow was in a block, and it did not look like overflow at all.
+The comparison table's scroll container widened the *layout viewport* to 522px, so
+every page rendered zoomed out to about 74% on a phone — the whole site slightly too
+small, with nothing visibly wrong. `overflow-x: auto` does not stop that and neither
+does an `overflow-hidden` ancestor; `contain: paint` does. `e2e/tests/layout.spec.ts`
+asserts `window.innerWidth === documentElement.clientWidth`, which is the invariant
+that would have caught it.
 
 ## Things worth knowing before you change something
 

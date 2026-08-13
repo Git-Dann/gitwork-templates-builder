@@ -31,6 +31,15 @@ export type Style = {
   swatch: [string, string, string];
   /** Custom properties applied to the wrapper. */
   vars: Record<string, string>;
+  /**
+   * What to set the builder's radius slider to when this style is applied.
+   *
+   * The presets carry a hand-written eight-step ramp; the builder scales its whole
+   * ramp from one number. Rather than teach the builder a second radius model, a
+   * style names the base that comes closest — the slider stays one control, and
+   * moving it after picking a style does the obvious thing.
+   */
+  builderRadius: number;
 };
 
 /**
@@ -53,6 +62,7 @@ const HOUSE: Style = {
   note: "The house style. Warm paper, plum-black ink, three loud accents, square corners.",
   fonts: "Fraunces · Instrument Sans",
   swatch: ["#17121f", "#c8f250", "#ff5a3c"],
+  builderRadius: 1,
   // No overrides: this is what globals.css already sets.
   vars: {},
 };
@@ -68,6 +78,7 @@ const AFTERDESK: Style = {
   note: "Dark navy, light-blue accent, mono eyebrows over big tight headlines. The register a technical product site sits in.",
   fonts: "Inter · JetBrains Mono",
   swatch: ["#0a1628", "#7eb3f0", "#1d4ed8"],
+  builderRadius: 5,
   vars: {
     "--color-ink": "#0a1628",
     "--color-ink-soft": "#13233d",
@@ -108,6 +119,7 @@ const BLOOM: Style = {
   note: "Warm editorial. Blush and terracotta on soft paper, a high-contrast serif, generous corners.",
   fonts: "Playfair Display · Karla",
   swatch: ["#3a2430", "#f6c9d5", "#e4826d"],
+  builderRadius: 10,
   vars: {
     "--color-ink": "#3a2430",
     "--color-ink-soft": "#52333f",
@@ -143,6 +155,7 @@ const CORPORATE: Style = {
   note: "Slate and blue on white, restrained corners, a neutral grotesque. What procurement expects to see.",
   fonts: "Plus Jakarta Sans · Inter",
   swatch: ["#0f172a", "#bfdbfe", "#2563eb"],
+  builderRadius: 4,
   vars: {
     "--color-ink": "#0f172a",
     "--color-ink-soft": "#1e293b",
@@ -174,3 +187,20 @@ const CORPORATE: Style = {
 export const styles: Style[] = [HOUSE, AFTERDESK, BLOOM, CORPORATE];
 
 export const styleById = (id: StyleId) => styles.find((style) => style.id === id) ?? HOUSE;
+
+/** The colour slots a style sets, as the builder's palette shape. */
+export function styleColors(style: Style, fallback: Record<string, string>) {
+  return Object.fromEntries(
+    Object.keys(fallback).map((key) => [key, style.vars[`--color-${key}`] ?? fallback[key]]),
+  );
+}
+
+/** Only the parts a style contributes that the builder does not model itself. */
+export function styleTypography(style: Style): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(style.vars).filter(
+      ([name]) =>
+        name.startsWith("--font-") || name.startsWith("--tracking-") || name === "--weight-display",
+    ),
+  );
+}

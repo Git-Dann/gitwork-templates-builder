@@ -109,12 +109,20 @@ function absolutise(css: string, origin: string): string {
  * Anything that cannot be fetched keeps its absolute URL, so the worst case is a
  * page that needs the internet rather than a page with no fonts.
  */
-async function inlineFonts(css: string): Promise<string> {
-  const urls = [
-    ...new Set(
-      [...css.matchAll(/url\(["']?(https?:\/\/[^)"']+\.woff2?)["']?\)/g)].map((m) => m[1]),
-    ),
-  ];
+async function inlineFonts(css: string, families: Set<string>): Promise<string> {
+  // Only the faces the page actually renders in. The site declares seven families
+  // so any style preset can be applied without a rebuild, and embedding all of
+  // them took a 530KB export to 1.09MB — most of it fonts nobody was looking at.
+  // @font-face blocks are matched whole and kept only if their family is in use.
+  const wanted = new Set<string>();
+  for (const block of css.match(/@font-face\s*{[^}]*}/g) ?? []) {
+    const family = block.match(/font-family:\s*['"]?([^;'"]+)['"]?/)?.[1]?.trim();
+    if (!family || !families.has(family)) continue;
+    for (const match of block.matchAll(/url\(["']?(https?:\/\/[^)"']+\.woff2?)["']?\)/g)) {
+      wanted.add(match[1]);
+    }
+  }
+  const urls = [...wanted];
 
   const entries = await Promise.all(
     urls.map(async (url) => {
@@ -171,7 +179,18 @@ export async function staticHtml(doc: Doc, canvas: HTMLElement): Promise<string>
     .map((style) => style.textContent ?? "")
     .join("\n");
 
-  const inline = await inlineFonts(absolutise([...sheets, inlineStyles].join("\n"), origin));
+  // What the canvas is actually set in, so the export carries those faces and not
+  // the four style presets it is not using.
+  const families = new Set<string>();
+  canvas.querySelectorAll("*").forEach((el) => {
+    const first = getComputedStyle(el).fontFamily.split(",")[0]?.replace(/["']/g, "").trim();
+    if (first) families.add(first);
+  });
+
+  const inline = await inlineFonts(
+    absolutise([...sheets, inlineStyles].join("\n"), origin),
+    families,
+  );
 
   const clone = canvas.cloneNode(true) as HTMLElement;
   clone.removeAttribute("style");

@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+
 import { expect, test } from "@playwright/test";
 
 /**
@@ -199,7 +201,7 @@ test.describe("builder", () => {
     await page.goto("/builder");
     await page.waitForTimeout(2500);
 
-    await page.getByRole("button", { name: "App", exact: true }).click();
+    await page.getByRole("button", { name: "App view" }).click();
     await page.waitForTimeout(1000);
 
     const framed = await page.evaluate(() => {
@@ -235,7 +237,7 @@ test.describe("builder", () => {
     await page.keyboard.press("Escape");
 
     // And the editor comes back.
-    await page.getByRole("button", { name: "App", exact: true }).click();
+    await page.getByRole("button", { name: "App view" }).click();
     await page.waitForTimeout(600);
     await expect(page.locator("aside")).toHaveCount(2);
   });
@@ -263,6 +265,123 @@ test.describe("builder", () => {
     await other.waitForTimeout(2500);
     await expect(other.locator("[data-block-id] h1").first()).toHaveText("Shared by link");
     await other.close();
+  });
+
+  test("a style preset restyles the canvas, and sticks", async ({ page }) => {
+    await page.goto("/builder");
+    await page.waitForTimeout(2500);
+    await page.getByRole("button", { name: "Theme" }).click();
+
+    const read = () =>
+      page.evaluate(() => {
+        const block = document.querySelector("[data-block-id]")!;
+        const canvas = block.closest("[style*='--color-ink']") as HTMLElement;
+        const heading = document.querySelector("[data-block-id] h1")!;
+        // The canary for a block that hardcodes a hex rather than reading a token.
+        const bar = document.querySelector('[role="img"][aria-label*="Bar chart"] div:last-child')!;
+        return {
+          ink: getComputedStyle(canvas).getPropertyValue("--color-ink").trim(),
+          radius: getComputedStyle(canvas).getPropertyValue("--radius-3xl").trim(),
+          font: getComputedStyle(heading).fontFamily.split(",")[0].replace(/["']/g, ""),
+          chart: getComputedStyle(bar).backgroundColor,
+        };
+      });
+
+    expect((await read()).font).toBe("Fraunces");
+
+    await page
+      .locator("aside")
+      .getByRole("button", { name: /^Bloom/ })
+      .click();
+    await page.waitForTimeout(1200);
+    expect(await read()).toEqual({
+      ink: "#3a2430",
+      radius: "25px",
+      font: "Playfair Display",
+      chart: "rgb(246, 201, 213)",
+    });
+
+    await page
+      .locator("aside")
+      .getByRole("button", { name: /^Deep product/ })
+      .click();
+    await page.waitForTimeout(1200);
+    const deep = await read();
+    expect(deep).toEqual({
+      ink: "#0a1628",
+      radius: "12.5px",
+      font: "Inter",
+      chart: "rgb(126, 179, 240)",
+    });
+
+    // The style's typography is not modelled in the editable theme — only the
+    // palette and the radius are — so the id has to be persisted alongside them.
+    // Without it the fonts would revert the moment someone reloaded, or nudged a
+    // swatch, which is the failure this half of the test exists for.
+    await page.reload();
+    await page.waitForTimeout(2500);
+    expect((await read()).font).toBe("Inter");
+
+    await page.getByRole("button", { name: "Theme" }).click();
+    await page
+      .locator('aside input[type="color"]')
+      .first()
+      .evaluate((input: HTMLInputElement) => {
+        const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+        set.call(input, "#101820");
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+    await page.waitForTimeout(800);
+    const nudged = await read();
+    expect(nudged.ink).toBe("#101820");
+    expect(nudged.font).toBe("Inter");
+  });
+
+  test("the build carries the style, and only the fonts it uses", async ({ page }) => {
+    await page.goto("/builder");
+    await page.waitForTimeout(2500);
+    await page.getByRole("button", { name: "Theme" }).click();
+    await page
+      .locator("aside")
+      .getByRole("button", { name: /^Deep product/ })
+      .click();
+    await page.waitForTimeout(1200);
+
+    await page.getByRole("button", { name: "Build", exact: true }).click();
+    await page.waitForTimeout(3000);
+
+    // The downloaded file, not the preview pane: the pane truncates at 20k
+    // characters, and the theme block is the last thing in the document. Reading
+    // the artefact is the better test anyway — it is what gets sent to a client.
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      page.getByRole("button", { name: /^Download/ }).click(),
+    ]);
+    const html = await readFile(await download.path(), "utf8");
+
+    expect(html).toContain("#0a1628");
+    expect(html).toContain("--font-inter");
+    // Self-contained: the faces are embedded, not linked at a path that only
+    // resolves on this origin. Otherwise the export looks right in the browser
+    // that made it and falls back to Times everywhere else.
+    expect(html).not.toContain("url(/_next/static/media/");
+
+    // But only the faces the canvas is actually set in. The site declares seven
+    // families so that any preset can be applied without a rebuild, and embedding
+    // all of them took a 530KB export to 1.09MB — half a megabyte of fonts nobody
+    // was looking at. Unused families keep their absolute URL rather than being
+    // dropped, so the worst case is a page that wants the network, not one with
+    // no fonts.
+    const facesFor = (family: string) =>
+      (html.match(/@font-face\s*{[^}]*}/g) ?? []).filter((block) => block.includes(family));
+    expect(facesFor("Inter").some((block) => block.includes("data:font/woff2"))).toBe(true);
+    expect(facesFor("Playfair Display").length).toBeGreaterThan(0);
+    expect(facesFor("Playfair Display").some((block) => block.includes("data:"))).toBe(false);
+
+    await page.getByRole("button", { name: /Next.js page/ }).click();
+    const code = await page.locator("[role='dialog'] pre").innerText();
+    expect(code).toContain("--font-inter");
+    expect(code).toContain("--tracking-display");
   });
 
   test("the build produces a page, without the editor in it", async ({ page }) => {

@@ -4,6 +4,7 @@ import * as React from "react";
 
 import { defaultDoc } from "@/lib/builder/presets";
 import { HOUSE_THEME, type Doc, type Theme, type ThemeColors } from "@/lib/builder/types";
+import { styleById, styleColors, type StyleId } from "@/lib/styles";
 
 /**
  * Document state, undo history, and the two places a design can live.
@@ -29,6 +30,7 @@ export type Action =
   | { type: "setColor"; key: keyof ThemeColors; value: string }
   | { type: "setRadius"; value: number }
   | { type: "setTheme"; theme: Theme }
+  | { type: "applyStyle"; id: StyleId }
   | { type: "rename"; name: string }
   | { type: "load"; doc: Doc }
   | { type: "undo" }
@@ -114,6 +116,20 @@ function reduceDoc(doc: Doc, action: Action): Doc {
       return { ...doc, theme: { ...doc.theme, radius: action.value } };
     case "setTheme":
       return { ...doc, theme: action.theme };
+    case "applyStyle": {
+      // A style sets everything the builder models — the colours and the radius —
+      // and keeps its id so the typography it also carries survives someone
+      // editing a swatch afterwards.
+      const style = styleById(action.id);
+      return {
+        ...doc,
+        theme: {
+          colors: styleColors(style, HOUSE_THEME.colors) as ThemeColors,
+          radius: style.builderRadius,
+          style: action.id,
+        },
+      };
+    }
     case "rename":
       return { ...doc, name: action.name };
     case "load":
@@ -174,6 +190,8 @@ export function decodeDoc(encoded: string): Doc | null {
       theme: {
         colors: { ...HOUSE_THEME.colors, ...(parsed.theme?.colors ?? {}) },
         radius: Number.isFinite(parsed.theme?.radius) ? parsed.theme.radius : HOUSE_THEME.radius,
+        // Documents saved before styles existed have no id; they are the house one.
+        style: styleById(parsed.theme?.style as StyleId).id,
       },
       blocks: parsed.blocks
         .filter((block) => block && typeof block.block === "string")

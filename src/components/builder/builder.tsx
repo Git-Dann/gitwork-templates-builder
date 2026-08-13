@@ -182,7 +182,10 @@ export function Builder() {
         </label>
         <span className="flex-1 sm:hidden" aria-hidden="true" />
 
-        <div className="flex shrink-0 items-center gap-0.5 rounded-sm border border-ink-line p-0.5">
+        {/* Undo, redo and the canvas width are editing tools, and below md there
+            is no editing — the rails are hidden and the notice below says so. They
+            were wrapping the toolbar onto three rows on a phone for no use. */}
+        <div className="hidden shrink-0 items-center gap-0.5 rounded-sm border border-ink-line p-0.5 md:flex">
           <button
             type="button"
             onClick={() => dispatch({ type: "undo" })}
@@ -206,7 +209,7 @@ export function Builder() {
         <div
           role="group"
           aria-label={view === "app" ? "Device" : "Canvas width"}
-          className="flex shrink-0 items-center gap-0.5 rounded-sm border border-ink-line p-0.5"
+          className="hidden shrink-0 items-center gap-0.5 rounded-sm border border-ink-line p-0.5 md:flex"
         >
           {widthOptions.map((option) => (
             <button
@@ -231,6 +234,7 @@ export function Builder() {
           type="button"
           onClick={() => setView(view === "preview" ? "edit" : "preview")}
           aria-pressed={view === "preview"}
+          aria-label="Preview"
           className={cn(
             "inline-flex shrink-0 items-center gap-2 rounded-sm border-2 px-3 py-1.5 text-sm font-semibold transition-colors",
             view === "preview"
@@ -243,7 +247,7 @@ export function Builder() {
           ) : (
             <Eye className="size-4" aria-hidden="true" />
           )}
-          {view === "preview" ? "Editing off" : "Preview"}
+          <span className="hidden sm:inline">{view === "preview" ? "Editing off" : "Preview"}</span>
         </button>
 
         <button
@@ -259,6 +263,7 @@ export function Builder() {
             setView("app");
           }}
           aria-pressed={view === "app"}
+          aria-label="App view"
           className={cn(
             "inline-flex shrink-0 items-center gap-2 rounded-sm border-2 px-3 py-1.5 text-sm font-semibold transition-colors",
             view === "app"
@@ -267,10 +272,16 @@ export function Builder() {
           )}
         >
           <TabletSmartphone className="size-4" aria-hidden="true" />
-          App
+          <span className="hidden sm:inline">App</span>
         </button>
 
-        <Button variant="outlineLight" size="sm" type="button" onClick={share}>
+        <Button
+          variant="outlineLight"
+          size="sm"
+          type="button"
+          onClick={share}
+          className="hidden md:inline-flex"
+        >
           {shared ? <Check aria-hidden="true" /> : <Link2 aria-hidden="true" />}
           {shared ? "Link copied" : "Share"}
         </Button>

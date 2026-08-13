@@ -6,6 +6,7 @@ import { ArrowLeft, Monitor, Smartphone } from "lucide-react";
 
 import type { Device } from "@/components/demo/device-frame";
 import { FigmaButton } from "@/components/demo/figma-button";
+import { SiteMenu } from "@/components/preview/site-menu";
 import { StyleMenu } from "@/components/preview/style-picker";
 import { kitSiteList, type KitSite } from "@/lib/kit-sites";
 import { styleById, type StyleId } from "@/lib/styles";
@@ -78,7 +79,15 @@ export function PreviewShell({ site, children }: { site: KitSite; children: Reac
 
             <span className="h-5 w-px shrink-0 bg-ink-line" aria-hidden="true" />
 
-            <nav aria-label="Demo site" className="-mx-1 min-w-0 flex-1 overflow-x-auto px-1">
+            {/* Three site names side by side need about 230px. Below md there is
+                not that much bar left once the style menu is in it, and the row
+                was clipping the third name mid-word behind an overflow-x-auto —
+                which reads as broken rather than as scrollable. So the same three
+                destinations become a menu at phone width and stay a row above it. */}
+            <nav
+              aria-label="Demo site"
+              className="-mx-1 hidden min-w-0 flex-1 overflow-x-auto px-1 md:block"
+            >
               <ul className="flex items-center gap-1">
                 {kitSiteList.map((item) => {
                   const current = item.kit === site.kit;
@@ -101,6 +110,10 @@ export function PreviewShell({ site, children }: { site: KitSite; children: Reac
                 })}
               </ul>
             </nav>
+
+            <div className="min-w-0 flex-1 md:hidden">
+              <SiteMenu current={site} />
+            </div>
 
             <StyleMenu value={styleId} onChange={setStyleId} />
 

@@ -1,4 +1,5 @@
 import type { KitId } from "@/lib/kits";
+import { styleById, styleTypography, type StyleId } from "@/lib/styles";
 
 /**
  * The builder's document model.
@@ -46,6 +47,15 @@ export type Theme = {
   colors: ThemeColors;
   /** Drives the whole named radius scale, in px. 1 is the house style. */
   radius: number;
+  /**
+   * Which style preset this document is in.
+   *
+   * Colours and radius are modelled here and editable; the fonts and heading
+   * tracking are not, so they come from the preset. Keeping the id means a
+   * document can say "Bloom, with these three colours changed" rather than losing
+   * the typography the moment someone touches a swatch.
+   */
+  style: StyleId;
 };
 
 export type Doc = {
@@ -92,6 +102,7 @@ export const HOUSE_THEME: Theme = {
     sky: "#3fc6e8",
   },
   radius: 1,
+  style: "house",
 };
 
 /**
@@ -133,9 +144,16 @@ export function radiusScale(radius: number): Record<string, string> {
   );
 }
 
-/** Theme as CSS custom properties, for the canvas root and for export. */
+/**
+ * Theme as CSS custom properties, for the canvas root and for export.
+ *
+ * The style's typography goes on first and the document's own colours and radius
+ * go on top, because those two are the parts the builder lets you edit — a swatch
+ * you changed must win over the preset you started from.
+ */
 export function themeVars(theme: Theme): Record<string, string> {
   return {
+    ...styleTypography(styleById(theme.style)),
     ...Object.fromEntries(THEME_COLOR_KEYS.map((key) => [`--color-${key}`, theme.colors[key]])),
     ...radiusScale(theme.radius),
   };
