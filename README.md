@@ -65,8 +65,6 @@ src/
 scripts/build-lottie.mjs  authors public/lottie/*.json from the palette
 ```
 
-## Things worth knowing before you change something
-
 ## The builder
 
 `/builder` is the proof of concept: pick blocks, reorder them, type onto the page,
@@ -136,6 +134,8 @@ would expect one — on every block in the gallery and on every demo site — an
 it opens says the export is in build and what it will do when it exists. It does
 not spin, it does not fake a success state, and it does not do nothing. When the
 export is written, that component is the only thing that changes.
+
+## Things worth knowing before you change something
 
 **Blocks are code-split one chunk per block.** `registry.ts` holds metadata only
 and stays importable from a server component; `block-components.ts` maps block
