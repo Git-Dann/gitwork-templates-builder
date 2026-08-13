@@ -34,7 +34,9 @@ export function StylePicker({
     <div
       role="group"
       aria-label="Design style"
-      className="flex shrink-0 items-center gap-0.5 rounded-sm border border-ink-line p-0.5"
+      // w-fit so the group hugs its chips: it sits in a flex-1 scroll wrapper, and
+      // without it the border stretches into a long empty box on a wide screen.
+      className="flex w-fit shrink-0 items-center gap-0.5 rounded-sm border border-ink-line p-0.5"
     >
       {styles.map((style) => {
         const active = style.id === value;

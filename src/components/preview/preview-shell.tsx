@@ -146,12 +146,16 @@ export function PreviewShell({ site, children }: { site: KitSite; children: Reac
             <span className="hidden shrink-0 font-mono text-[0.62rem] uppercase tracking-[0.12em] text-cream/55 sm:inline">
               Style
             </span>
-            <StylePicker value={styleId} onChange={setStyleId} />
+            {/* The picker takes the slack and scrolls if it has to, exactly as the
+                site switcher above it does. Letting the button take the slack
+                instead pushed it into the right gutter at 375. */}
+            <div className="-mx-1 min-w-0 flex-1 overflow-x-auto px-1">
+              <StylePicker value={styleId} onChange={setStyleId} />
+            </div>
+            {/* The style's fonts and description used to sit on the right here, but
+                they were truncated at every width below xl and each chip carries the
+                same text in its title. The row is quieter without them. */}
             <ImportDesignButton />
-            <p className="ml-auto hidden truncate pl-2 text-right text-[0.72rem] text-cream/55 xl:block">
-              <span className="font-mono uppercase tracking-[0.1em]">{style.fonts}</span> ·{" "}
-              {style.note}
-            </p>
           </div>
         </div>
       </div>
