@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Upload } from "lucide-react";
+import { Check, ChevronDown, Upload } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -10,86 +10,119 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
-import { styles, type StyleId } from "@/lib/styles";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { styleById, styles, type Style, type StyleId } from "@/lib/styles";
 import { cn } from "@/lib/utils";
+
+function Swatch({ style, className }: { style: Style; className?: string }) {
+  return (
+    <span className={cn("flex shrink-0 overflow-hidden rounded-xs", className)} aria-hidden="true">
+      {style.swatch.map((colour) => (
+        <span key={colour} className="size-2.5" style={{ background: colour }} />
+      ))}
+    </span>
+  );
+}
 
 /**
  * Swap the design system under a demo site.
  *
- * Each option is a set of custom properties applied to the site wrapper, so the
- * whole page — header, blocks, footer — restyles at once with nothing rebuilt.
- * The chip shows the three colours that decide the character of each one, because
- * a name alone does not tell you what you are about to get.
+ * A dropdown rather than a row of chips: four styles and an import affordance is
+ * more than the preview bar has room for, and a second bar for it made the top of
+ * the page mostly chrome. The trigger carries the current style's swatch, so the
+ * control still says what it is set to without being opened.
+ *
+ * Import design lives in the same menu. It belongs to the same decision — which
+ * design system is this in — and giving it its own button was what pushed the row
+ * over in the first place.
  */
-export function StylePicker({
+export function StyleMenu({
   value,
   onChange,
 }: {
   value: StyleId;
   onChange: (id: StyleId) => void;
 }) {
+  const [importing, setImporting] = React.useState(false);
+  const current = styleById(value);
+
   return (
-    <div
-      role="group"
-      aria-label="Design style"
-      // w-fit so the group hugs its chips: it sits in a flex-1 scroll wrapper, and
-      // without it the border stretches into a long empty box on a wide screen.
-      className="flex w-fit shrink-0 items-center gap-0.5 rounded-sm border border-ink-line p-0.5"
-    >
-      {styles.map((style) => {
-        const active = style.id === value;
-        return (
-          <button
-            key={style.id}
-            type="button"
-            onClick={() => onChange(style.id)}
-            aria-pressed={active}
-            title={`${style.name} — ${style.fonts}`}
-            className={cn(
-              "flex items-center gap-1.5 rounded-xs px-2 py-1.5 text-sm font-semibold whitespace-nowrap transition-colors",
-              active ? "bg-cream text-ink" : "text-cream/65 hover:bg-cream/10 hover:text-cream",
-            )}
-          >
-            <span className="flex shrink-0 overflow-hidden rounded-xs" aria-hidden="true">
-              {style.swatch.map((colour) => (
-                <span key={colour} className="size-2.5" style={{ background: colour }} />
-              ))}
-            </span>
-            <span className="hidden lg:inline">{style.name}</span>
-          </button>
-        );
-      })}
-    </div>
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="outlineLight" size="sm" aria-label={`Design style: ${current.name}`}>
+            <Swatch style={current} />
+            <span className="hidden sm:inline">{current.name}</span>
+            <ChevronDown className="size-3.5 opacity-60" aria-hidden="true" />
+          </Button>
+        </DropdownMenuTrigger>
+
+        <DropdownMenuContent align="end" className="min-w-64">
+          <DropdownMenuLabel>Design style</DropdownMenuLabel>
+          <DropdownMenuRadioGroup value={value} onValueChange={(next) => onChange(next as StyleId)}>
+            {styles.map((style) => (
+              <DropdownMenuRadioItem key={style.id} value={style.id}>
+                <Swatch style={style} />
+                <span className="min-w-0 flex-1">
+                  <span className="block font-semibold">{style.name}</span>
+                  <span className="block font-mono text-[0.6rem] uppercase tracking-[0.1em] opacity-60">
+                    {style.fonts}
+                  </span>
+                </span>
+                {style.id === value && <Check className="size-4 shrink-0" aria-hidden="true" />}
+              </DropdownMenuRadioItem>
+            ))}
+          </DropdownMenuRadioGroup>
+
+          <DropdownMenuSeparator />
+
+          <DropdownMenuItem onSelect={() => setImporting(true)}>
+            <Upload className="size-4 shrink-0 opacity-70" aria-hidden="true" />
+            <span className="flex-1">Import design…</span>
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+
+      <ImportDesignDialog open={importing} onOpenChange={setImporting} />
+    </>
   );
 }
 
 /**
- * "Import design" — the button, ahead of the importer.
+ * "Import design" — the panel, ahead of the importer.
  *
- * Same rule as Add to Figma: the import is not built, so the button is real and
- * what it opens says where the work is up to and what it will take. It does not
- * open a file picker it cannot honour, and it does not pretend to parse anything.
+ * Same rule as Add to Figma: the import is not built, so what this opens says
+ * where the work is up to and what it will take. It does not open a file picker it
+ * cannot honour, and it does not pretend to parse anything.
+ *
+ * Controlled from outside because it is opened by a menu item, and a menu closes
+ * itself on select — a trigger nested inside one would be unmounted mid-click.
  */
-export function ImportDesignButton({ className }: { className?: string }) {
-  const [open, setOpen] = React.useState(false);
-
+export function ImportDesignDialog({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button variant="outlineLight" size="sm" className={cn("shrink-0", className)}>
-          <Upload aria-hidden="true" />
-          Import design
-        </Button>
-      </DialogTrigger>
-
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle>Import a design system</DialogTitle>
           <DialogDescription>
-            Coming soon. The four styles above are hand-built; taking one from a file is the next
-            piece of work.
+            Coming soon. The four styles in the menu are hand-built; taking one from a file is the
+            next piece of work.
           </DialogDescription>
         </DialogHeader>
 
@@ -107,7 +140,7 @@ export function ImportDesignButton({ className }: { className?: string }) {
           <p>
             The intention: hand over whatever the brand already has — a W3C tokens JSON, a Figma
             variables export, or a set of brand guidelines — and get back a style like the ones in
-            the switcher, applied across every block on the page.
+            the menu, applied across every block on the page.
           </p>
           <p>
             The mechanism is already here and is the reason this is a small job rather than a large

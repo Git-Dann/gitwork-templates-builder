@@ -19,7 +19,8 @@ for (const path of SITES) {
   for (const style of STYLES) {
     test(`${path} in "${style}" has no WCAG A/AA violations`, async ({ page }) => {
       await page.goto(path);
-      await page.getByRole("button", { name: new RegExp(`^${style}`) }).click();
+      await page.getByRole("button", { name: /Design style:/ }).click();
+      await page.getByRole("menuitemradio", { name: new RegExp(style) }).click();
       await page.waitForTimeout(1200);
 
       const results = await new AxeBuilder({ page })
@@ -72,7 +73,8 @@ test("a style reaches the tokens, the fonts and the corners", async ({ page }) =
   expect(house.font).toBe("Fraunces");
   expect(house.chartBar).toBe("rgb(200, 242, 80)");
 
-  await page.getByRole("button", { name: /^Deep product/ }).click();
+  await page.getByRole("button", { name: /Design style:/ }).click();
+  await page.getByRole("menuitemradio", { name: /Deep product/ }).click();
   await page.waitForTimeout(1500);
   const deep = await read();
 
@@ -86,7 +88,8 @@ test("a style reaches the tokens, the fonts and the corners", async ({ page }) =
 
 test("import design says it is not built, and does not open a file picker", async ({ page }) => {
   await page.goto("/preview/saas");
-  await page.getByRole("button", { name: /Import design/ }).click();
+  await page.getByRole("button", { name: /Design style:/ }).click();
+  await page.getByRole("menuitem", { name: /Import design/ }).click();
 
   const panel = page.getByRole("dialog");
   await expect(panel).toBeVisible();

@@ -137,8 +137,11 @@ export is written, that component is the only thing that changes.
 
 ## Style presets
 
-Every demo site can be re-skinned from the bar at the top: four design systems,
-twelve combinations with the three sites. A style is a set of CSS custom
+Every demo site can be re-skinned from the style menu in the preview bar: four
+design systems, twelve combinations with the three sites. A menu rather than a row
+of chips — the styles had their own bar for about an hour and the top of the page
+turned into mostly chrome. Import design sits in the same menu, because it answers
+the same question. A style is a set of CSS custom
 properties applied to the site wrapper and nothing else — `lib/styles.ts` is the
 whole feature. That works only because the blocks were written against tokens from
 the first commit, which is also why adding one is an afternoon rather than a
