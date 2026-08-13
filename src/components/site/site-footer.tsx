@@ -18,7 +18,7 @@ const columns = [
     links: [
       { label: "Why Launch Kit", href: "/#why" },
       { label: "How it works", href: "/#how" },
-      { label: "Live blocks", href: "/demo" },
+      { label: "Live blocks", href: "/demo#blocks" },
       { label: "Builder (beta)", href: "/builder" },
     ],
   },

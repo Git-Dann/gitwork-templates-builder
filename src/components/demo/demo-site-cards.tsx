@@ -17,7 +17,9 @@ import { cn } from "@/lib/utils";
  */
 export function DemoSiteCards() {
   return (
-    <section className="border-b-2 border-ink bg-cream-deep py-14 md:py-18">
+    // The main nav's "Demo sites" entry lands here, so it needs an id and enough
+    // scroll margin to clear the sticky header.
+    <section id="sites" className="scroll-mt-16 border-b-2 border-ink bg-cream-deep py-14 md:py-18">
       <div className="shell">
         <Reveal>
           <h2 className="font-display text-2xl leading-tight md:text-3xl">

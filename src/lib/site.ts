@@ -27,8 +27,22 @@ export const site = {
   url: resolveSiteUrl(),
 } as const;
 
+/**
+ * The main navigation.
+ *
+ * Every entry points at something that moves when you click it, which sounds
+ * obvious and was not true: "Live blocks" pointed at `/demo`, and `/demo` is
+ * where anyone reading about blocks already is — so on the one page where it was
+ * most likely to be clicked it was a link to the current URL, and clicking it did
+ * nothing at all. Both `/demo` entries now carry the section they mean.
+ *
+ * `menu` marks the entry the header expands into the three demo sites. The href
+ * is still the section those cards live in, so the entry works as a plain link
+ * everywhere the menu is not rendered.
+ */
 export const nav = [
   { href: "/#how", label: "How it works" },
-  { href: "/demo", label: "Live blocks" },
+  { href: "/demo#sites", label: "Demo sites", menu: "demo-sites" },
+  { href: "/demo#blocks", label: "Live blocks" },
   { href: "/builder", label: "Builder" },
 ] as const;

@@ -243,6 +243,15 @@ section that exists on that page or a real route. The work grid's cards used to 
 `href="#"` with `preventDefault` — a live-looking link to nothing — and now take a
 `caseStudyHref` (the portfolio demo site passes `#top`, its own case study).
 
+That rule has a second half, learned the hard way: a link to a route that exists
+can still do nothing. "Live blocks" pointed at `/demo`, and `/demo` is precisely
+where someone reading about blocks is standing — so on the page where it was most
+likely to be clicked, it was a link to the current URL. No navigation, no scroll,
+no error. `e2e/tests/navigation.spec.ts` therefore tests the behaviour rather than
+the markup: from every page the header appears on, every entry must change the URL
+or the scroll position. Both `/demo` entries now name their section, and the demo
+sites are a menu of the three sites themselves.
+
 *Nothing pretends to be a real company.* The brands are invented, the bar above
 the site says so before you scroll, and the site's own footer repeats it.
 
