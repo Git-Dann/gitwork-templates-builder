@@ -46,11 +46,14 @@ test.describe("builder", () => {
     // Force a re-render of the whole canvas by changing the theme, then check the
     // edit is still there. This is the regression that the observer guard fixes.
     await page.getByRole("button", { name: "Theme" }).click();
-    await page.locator('aside input[type="color"]').first().evaluate((input: HTMLInputElement) => {
-      const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
-      set.call(input, "#123456");
-      input.dispatchEvent(new Event("input", { bubbles: true }));
-    });
+    await page
+      .locator('aside input[type="color"]')
+      .first()
+      .evaluate((input: HTMLInputElement) => {
+        const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+        set.call(input, "#123456");
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      });
     await page.waitForTimeout(800);
     await expect(heading).toHaveText("A headline typed in the builder");
 
@@ -62,16 +65,48 @@ test.describe("builder", () => {
     );
   });
 
+  test("text that inherits its colour inherits ink, not the editor's cream", async ({ page }) => {
+    await page.goto("/builder");
+    await page.waitForTimeout(2500);
+
+    // The bug this catches: the editor shell is ink with text-cream, and several
+    // blocks set a background but no text colour — the feature grid's headings, the
+    // steps, the agenda. On the real site they inherit from body, which is ink. In
+    // the builder they inherited from the chrome, so every one of those headings and
+    // every currentColor icon came out cream on white: invisible, below the fold,
+    // and with nothing logged anywhere.
+    //
+    // The invariant is simply that the canvas restates what body states.
+    const canvasColour = await page.evaluate(() => {
+      const canvas = document
+        .querySelector("[data-block-id]")!
+        .closest("[style*='--color-ink']") as HTMLElement;
+      return getComputedStyle(canvas).color;
+    });
+    // #17121f, the ink token these blocks are written against.
+    expect(canvasColour).toBe("rgb(23, 18, 31)");
+
+    // And the element that actually disappeared: a feature-grid heading, which sets
+    // a size and a face but no colour, on a paper background.
+    await expect(page.getByRole("heading", { name: "Preview per branch" })).toHaveCSS(
+      "color",
+      "rgb(23, 18, 31)",
+    );
+  });
+
   test("the theme reaches every block", async ({ page }) => {
     await page.goto("/builder");
     await page.waitForTimeout(2000);
 
     await page.getByRole("button", { name: "Theme" }).click();
-    await page.locator('aside input[type="color"]').first().evaluate((input: HTMLInputElement) => {
-      const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
-      set.call(input, "#0d2b1d");
-      input.dispatchEvent(new Event("input", { bubbles: true }));
-    });
+    await page
+      .locator('aside input[type="color"]')
+      .first()
+      .evaluate((input: HTMLInputElement) => {
+        const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+        set.call(input, "#0d2b1d");
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      });
     await page.waitForTimeout(600);
 
     const applied = await page.evaluate(() => {
@@ -95,7 +130,10 @@ test.describe("builder", () => {
     const startCount = await outline.count();
 
     await page.getByRole("button", { name: /^Portfolio/ }).click();
-    await page.getByRole("button", { name: /^Process/ }).first().click();
+    await page
+      .getByRole("button", { name: /^Process/ })
+      .first()
+      .click();
     await page.waitForTimeout(900);
     await expect(outline).toHaveCount(startCount + 1);
 
@@ -124,7 +162,10 @@ test.describe("builder", () => {
     const outline = page.locator("aside ol li");
     const before = await outline.count();
     await page.getByRole("button", { name: /^Marketing/ }).click();
-    await page.getByRole("button", { name: /^Agenda/ }).first().click();
+    await page
+      .getByRole("button", { name: /^Agenda/ })
+      .first()
+      .click();
     await page.waitForTimeout(700);
     expect(await outline.count()).toBe(before + 1);
 

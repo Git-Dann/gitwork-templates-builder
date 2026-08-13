@@ -215,7 +215,9 @@ ${inline}
   :root {
 ${vars}
   }
-  body { margin: 0; background: var(--color-cream); }
+  /* The same two declarations globals.css puts on body. Blocks that set a
+     background but no text colour inherit from here. */
+  body { margin: 0; background: var(--color-cream); color: var(--color-ink); }
 </style>
 </head>
 <body>

@@ -256,7 +256,15 @@ export function Builder() {
               */}
               <div
                 ref={canvas}
-                className="@container overflow-hidden rounded-2xl border-2 border-ink-line bg-cream"
+                // text-ink is not decoration. The editor shell around this is ink
+                // with text-cream, and a block that sets a background but no text
+                // colour — the feature grid, the steps, the agenda — inherits from
+                // its ancestor. On the real site that ancestor is body, which is
+                // ink. In here it was the editor chrome, so every heading and icon
+                // on a white block rendered cream on white: invisible, and only
+                // below the fold, which is why the first screenshots missed it.
+                // The canvas has to restate what body states.
+                className="@container overflow-hidden rounded-2xl border-2 border-ink-line bg-cream text-ink"
                 style={themeVars(doc.theme) as React.CSSProperties}
               >
                 {doc.blocks.map((instance) => {
