@@ -135,6 +135,41 @@ it opens says the export is in build and what it will do when it exists. It does
 not spin, it does not fake a success state, and it does not do nothing. When the
 export is written, that component is the only thing that changes.
 
+## Style presets
+
+Every demo site can be re-skinned from the bar at the top: four design systems,
+twelve combinations with the three sites. A style is a set of CSS custom
+properties applied to the site wrapper and nothing else — `lib/styles.ts` is the
+whole feature. That works only because the blocks were written against tokens from
+the first commit, which is also why adding one is an afternoon rather than a
+project.
+
+**The accent slot has to stay light.** The blocks hardcode `text-ink` on
+`bg-lime`, so whatever a style puts in that slot must carry dark text at 4.5:1.
+That is why the enterprise style's buttons are a pale azure rather than the
+saturated blue you would expect — the saturated blue is in the `violet` slot,
+which is the one the blocks pair with white. Flipping a button to white-on-blue is
+a change to the blocks, not to a token.
+
+**Twelve combinations is more than anyone checks by eye.** `e2e/tests/styles.spec.ts`
+runs axe over every style on every site, and it earned its place immediately: it
+found four contrast failures on the first run, all near-misses — a footer line at
+4.49 and header nav links at 4.41 and 4.46, none of which are visible as bugs.
+
+**A style can change fonts, so headings need their tracking parameterised.**
+`globals.css` now defaults `--tracking-display-*` rather than setting them, because
+tracking is not portable between faces: the house serif wants the loose values, and
+a grotesque set at those values looks unset. Same for `--weight-display`.
+
+**Hardcoded colours inside a block break this, silently.** The SaaS hero's chart bar
+was `#c8f250` in an inline style and stayed chartreuse while the rest of the page
+turned navy. All of those are `var(--color-*)` now, and the style test asserts the
+bar changes colour, because it is the canary for the whole class of problem.
+
+**"Import design" is a button with no importer behind it**, on the same terms as Add
+to Figma: it says it is not built, describes what it will accept, and does not open
+a file picker it cannot honour.
+
 ## Things worth knowing before you change something
 
 **Blocks are code-split one chunk per block.** `registry.ts` holds metadata only

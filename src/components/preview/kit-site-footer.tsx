@@ -102,7 +102,9 @@ export function KitSiteFooter({ site }: { site: KitSite }) {
       </div>
 
       <div className="mx-auto mt-12 flex max-w-5xl flex-col gap-3 border-t border-ink-line pt-6 @xl:flex-row @xl:items-center @xl:justify-between">
-        <p className="text-[0.8rem] leading-relaxed text-cream/50">
+        {/* /60, not /50: the styles' ink values are lighter than the house's, and
+            cream at 50% over Bloom's plum lands at 4.49 against a 4.5 requirement. */}
+        <p className="text-[0.8rem] leading-relaxed text-cream/60">
           {site.brand} is a fictional client. Names, figures and testimonials on this page are
           invented for the demo.
         </p>

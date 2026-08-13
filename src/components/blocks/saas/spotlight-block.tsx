@@ -56,7 +56,10 @@ function DeployPanel() {
             className="flex-1 rounded-t-md"
             style={{
               height: `${height}%`,
-              background: i === bars.length - 1 ? "#c8f250" : "rgba(251,247,240,0.2)",
+              background:
+                i === bars.length - 1
+                  ? "var(--color-lime)"
+                  : "color-mix(in oklab, var(--color-cream) 20%, transparent)",
             }}
           />
         ))}

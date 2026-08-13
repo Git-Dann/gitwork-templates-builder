@@ -6,7 +6,9 @@ import { ArrowLeft, Monitor, Smartphone } from "lucide-react";
 
 import type { Device } from "@/components/demo/device-frame";
 import { FigmaButton } from "@/components/demo/figma-button";
+import { ImportDesignButton, StylePicker } from "@/components/preview/style-picker";
 import { kitSiteList, type KitSite } from "@/lib/kit-sites";
+import { styleById, type StyleId } from "@/lib/styles";
 import { cn } from "@/lib/utils";
 
 /**
@@ -23,15 +25,30 @@ import { cn } from "@/lib/utils";
  * the container they measure against. So switching to phone width genuinely
  * reflows the site — grids collapse, the site's own nav folds into its menu —
  * which is the claim the kit is making and therefore the thing worth proving.
+ *
+ * It also carries the style switcher. A style is custom properties on the site
+ * wrapper, which is why three sites times four styles is twelve looks and no extra
+ * components: the blocks were written against tokens from the first commit. The bar
+ * itself deliberately keeps Gitwork's colours — restyling the chrome along with the
+ * site would make it unclear which of the two you were looking at.
  */
 export function PreviewShell({ site, children }: { site: KitSite; children: React.ReactNode }) {
   const [device, setDevice] = React.useState<Device>("desktop");
+  const [styleId, setStyleId] = React.useState<StyleId>("house");
   const mobile = device === "mobile";
+  const style = styleById(styleId);
 
   return (
     // At phone width the ground goes dark, so the narrowed column reads as a
     // device standing on a surface rather than a page that has lost its margins.
-    <div className={cn("transition-colors duration-500", mobile ? "bg-ink-soft" : "bg-cream-deep")}>
+    <div
+      className={cn("transition-colors duration-500", mobile ? "bg-ink-soft" : "bg-cream-deep")}
+      // The demo site's own header sticks below this bar. Passing the height down
+      // as a variable rather than hardcoding `top-12` over there means the two
+      // cannot drift apart when a row is added — which is exactly what happened
+      // when the style row went in.
+      style={{ "--preview-bar": "5.75rem" } as React.CSSProperties}
+    >
       {/* Scrolls away: orientation is needed once, at the top. */}
       <div className="on-ink bg-ink px-5 py-3 text-cream md:px-8">
         <p className="mx-auto max-w-5xl text-[0.8rem] leading-relaxed text-cream/65">
@@ -121,6 +138,22 @@ export function PreviewShell({ site, children }: { site: KitSite; children: Reac
             </div>
           </div>
         </div>
+
+        {/* Second row: which design system. A separate question from which site,
+            so it gets its own line rather than crowding into the first. */}
+        <div className="border-t border-ink-line px-5 md:px-8">
+          <div className="mx-auto flex h-11 max-w-5xl items-center gap-2 md:gap-4">
+            <span className="hidden shrink-0 font-mono text-[0.62rem] uppercase tracking-[0.12em] text-cream/55 sm:inline">
+              Style
+            </span>
+            <StylePicker value={styleId} onChange={setStyleId} />
+            <ImportDesignButton />
+            <p className="ml-auto hidden truncate pl-2 text-right text-[0.72rem] text-cream/55 xl:block">
+              <span className="font-mono uppercase tracking-[0.1em]">{style.fonts}</span> ·{" "}
+              {style.note}
+            </p>
+          </div>
+        </div>
       </div>
 
       {/*
@@ -133,6 +166,10 @@ export function PreviewShell({ site, children }: { site: KitSite; children: Reac
           "@container mx-auto transition-[max-width] duration-500 ease-out motion-reduce:transition-none",
           mobile ? "max-w-[390px] border-x-2 border-ink" : "max-w-none",
         )}
+        // The style lands here: fourteen colours, two faces, a radius scale and
+        // the heading tracking, scoped to the demo site and nothing else.
+        style={style.vars as React.CSSProperties}
+        data-preview-site=""
       >
         {children}
       </div>

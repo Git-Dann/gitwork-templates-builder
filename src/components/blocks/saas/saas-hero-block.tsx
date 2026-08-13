@@ -109,7 +109,12 @@ export function SaasHeroBlock({
                 className="flex-1 rounded-t-md"
                 style={{
                   height: `${height}%`,
-                  background: i === bars.length - 1 ? "#c8f250" : "rgba(251,247,240,0.22)",
+                  // Tokens, not hexes: a hardcoded colour here is a bar that
+                  // stays chartreuse when the whole design system changes under it.
+                  background:
+                    i === bars.length - 1
+                      ? "var(--color-lime)"
+                      : "color-mix(in oklab, var(--color-cream) 22%, transparent)",
                 }}
               />
             ))}

@@ -29,7 +29,7 @@ const projects: {
     client: "Northbank Studio",
     year: "2026",
     discipline: "Brand",
-    art: "linear-gradient(140deg,#6c4cf2,#3fc6e8)",
+    art: "linear-gradient(140deg,var(--color-violet),var(--color-sky))",
     motif: "arcs",
   },
   {
@@ -37,7 +37,7 @@ const projects: {
     client: "Pennine Dental",
     year: "2025",
     discipline: "Web",
-    art: "linear-gradient(140deg,#ff5a3c,#ffb03c)",
+    art: "linear-gradient(140deg,var(--color-coral),var(--color-lime))",
     motif: "grid",
   },
   {
@@ -45,7 +45,7 @@ const projects: {
     client: "Halcyon Labs",
     year: "2025",
     discipline: "Editorial",
-    art: "linear-gradient(140deg,#17121f,#4a3f5c)",
+    art: "linear-gradient(140deg,var(--color-ink),var(--color-ink-line))",
     motif: "wave",
   },
   {
@@ -53,7 +53,7 @@ const projects: {
     client: "Foundry Coffee",
     year: "2024",
     discipline: "Brand",
-    art: "linear-gradient(140deg,#c8f250,#3fc6e8)",
+    art: "linear-gradient(140deg,var(--color-lime),var(--color-sky))",
     motif: "grid",
   },
   {
@@ -61,7 +61,7 @@ const projects: {
     client: "Tessellate",
     year: "2024",
     discipline: "Web",
-    art: "linear-gradient(140deg,#3fc6e8,#6c4cf2)",
+    art: "linear-gradient(140deg,var(--color-sky),var(--color-violet))",
     motif: "arcs",
   },
   {
@@ -69,7 +69,7 @@ const projects: {
     client: "Brightwater",
     year: "2024",
     discipline: "Editorial",
-    art: "linear-gradient(140deg,#e6421f,#6c4cf2)",
+    art: "linear-gradient(140deg,var(--color-coral-deep),var(--color-violet))",
     motif: "wave",
   },
 ];
@@ -77,7 +77,11 @@ const projects: {
 const filters = ["All", "Brand", "Web", "Editorial"] as const;
 
 function Motif({ kind }: { kind: "arcs" | "grid" | "wave" }) {
-  const common = { fill: "none", stroke: "rgba(251,247,240,0.55)", strokeWidth: 2 } as const;
+  const common = {
+    fill: "none",
+    stroke: "color-mix(in oklab, var(--color-cream) 55%, transparent)",
+    strokeWidth: 2,
+  } as const;
   return (
     <svg viewBox="0 0 160 100" className="absolute inset-0 size-full" aria-hidden="true">
       {kind === "arcs" && (

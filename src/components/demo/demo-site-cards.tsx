@@ -26,7 +26,9 @@ export function DemoSiteCards() {
           <p className="mt-3 max-w-2xl text-[0.95rem] leading-relaxed text-muted">
             Each one is a complete page dressed as a fictional client — its own header, its own nav,
             its own footer, the kit&rsquo;s blocks in the order that kit is actually used in. Same
-            components as the gallery below, doing the job they were built for.
+            components as the gallery below, doing the job they were built for. And each one can be
+            re-skinned into any of four design systems from the bar at the top: different palette,
+            different fonts, different corners, same blocks.
           </p>
         </Reveal>
 

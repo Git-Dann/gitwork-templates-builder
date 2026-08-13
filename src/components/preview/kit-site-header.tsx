@@ -22,7 +22,11 @@ export function KitSiteHeader({ site }: { site: KitSite }) {
   // uses: a blurred header picks up whatever it passes over, and passing over the
   // announcement hero's decorative squares tinted the lime one in patches.
   return (
-    <header className={cn("sticky top-12 z-30 border-b-2", site.header)}>
+    <header
+      className={cn("sticky z-30 border-b-2", site.header)}
+      // Sticks below the preview bar, whose height it is told rather than guessing.
+      style={{ top: "var(--preview-bar, 3rem)" }}
+    >
       {/* Padding outside the measure, exactly as the blocks do it — that is what
           lines the brand up with the copy underneath rather than leaving it 32px
           adrift in the gutter. */}
@@ -55,7 +59,11 @@ export function KitSiteHeader({ site }: { site: KitSite }) {
               <a
                 key={section.id}
                 href={`#${section.id}`}
-                className="rounded-xs px-3.5 py-2 text-sm font-medium opacity-70 transition-opacity duration-150 hover:opacity-100"
+                // opacity-80, not 70. This nav sits on the kit's own header
+                // colour, which a style can change under it: at 70% the links
+                // measured 4.46 on the deep-product blue and 4.41 on Bloom's
+                // blush, both against a 4.5 requirement.
+                className="rounded-xs px-3.5 py-2 text-sm font-medium opacity-80 transition-opacity duration-150 hover:opacity-100"
               >
                 {section.nav}
               </a>

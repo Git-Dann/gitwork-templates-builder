@@ -1,8 +1,22 @@
-import { Fraunces, Instrument_Sans, JetBrains_Mono } from "next/font/google";
+import {
+  Fraunces,
+  Instrument_Sans,
+  JetBrains_Mono,
+  Inter,
+  Karla,
+  Playfair_Display,
+  Plus_Jakarta_Sans,
+} from "next/font/google";
 
 /**
  * Font budget note: the LCP element on both pages is a hero paragraph, so
- * webfont bytes sit directly on the LCP path. Keep this to three faces.
+ * webfont bytes sit directly on the LCP path. Keep the *house* faces to three.
+ *
+ * The four below them belong to the style presets and are all `preload: false`.
+ * next/font emits their @font-face rules at build time but a browser fetches a
+ * face only when something on the page is actually set in it — so a visitor who
+ * never switches style pays for the declaration and nothing else. That is the
+ * whole reason a style can be a wrapper and a variable rather than a rebuild.
  */
 
 /**
@@ -42,4 +56,48 @@ export const jetbrains = JetBrains_Mono({
   preload: false,
 });
 
-export const fontVariables = `${display.variable} ${instrument.variable} ${jetbrains.variable}`;
+/* ---------------------------------------------------------------------------
+   Style-preset faces. Loaded, not preloaded — see the note at the top.
+--------------------------------------------------------------------------- */
+
+/** Product-SaaS grotesque. Carries both display and body in the dark style. */
+export const inter = Inter({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-inter",
+  preload: false,
+});
+
+/** High-contrast editorial serif — the warm style's display face. */
+export const playfair = Playfair_Display({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-playfair",
+  preload: false,
+});
+
+/** Its counterweight: a humanist sans with a bit of warmth in the terminals. */
+export const karla = Karla({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-karla",
+  preload: false,
+});
+
+/** Geometric-ish grotesque for the corporate style's headings. */
+export const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-jakarta",
+  preload: false,
+});
+
+export const fontVariables = [
+  display.variable,
+  instrument.variable,
+  jetbrains.variable,
+  inter.variable,
+  playfair.variable,
+  karla.variable,
+  jakarta.variable,
+].join(" ");

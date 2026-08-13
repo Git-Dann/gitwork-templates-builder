@@ -32,10 +32,16 @@ export function KitSite({ site, blocks }: { site: KitSiteMeta; blocks: PreviewBl
         const opener = index === 0;
 
         return (
-          // scroll-mt clears both sticky bars — the preview bar at 3rem and the
-          // site's own header at 4rem — so an anchor from the nav lands with the
-          // section's first line visible rather than tucked underneath them.
-          <section key={section.id} id={section.id} className="scroll-mt-28">
+          // The scroll offset clears both sticky bars: the preview bar, whose
+          // height it reads from the same variable that positions the site header,
+          // plus that header's own 4rem. It was a fixed scroll-mt-28 until the
+          // style row made the bar taller and every anchor started landing
+          // underneath the chrome — the kind of thing a magic number does quietly.
+          <section
+            key={section.id}
+            id={section.id}
+            style={{ scrollMarginTop: "calc(var(--preview-bar, 3rem) + 4rem)" }}
+          >
             {opener ? (
               <Block headingLevel={1} />
             ) : (

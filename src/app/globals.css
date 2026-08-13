@@ -130,35 +130,39 @@
 
      Tracking is much looser than the previous grotesque wanted — a serif at
      -0.03em jams the serifs into each other. */
+  /* --tracking-* are defaulted here rather than set, so a style preset can
+     retune them by redefining the variable on a wrapper. Tracking is not
+     portable between faces: this serif wants the loose values below, and a
+     grotesque display face set at the same values looks unset. */
   h1,
   h2,
   h3,
   h4 {
     font-family: var(--font-display);
-    font-weight: 700;
+    font-weight: var(--weight-display, 700);
     font-variation-settings: "opsz" 60;
-    letter-spacing: -0.015em;
+    letter-spacing: var(--tracking-display, -0.015em);
     text-wrap: balance;
   }
 
   h1 {
     font-variation-settings: "opsz" 144;
-    letter-spacing: -0.022em;
+    letter-spacing: var(--tracking-display-1, -0.022em);
   }
 
   h2 {
     font-variation-settings: "opsz" 110;
-    letter-spacing: -0.018em;
+    letter-spacing: var(--tracking-display-2, -0.018em);
   }
 
   h3 {
     font-variation-settings: "opsz" 40;
-    letter-spacing: -0.01em;
+    letter-spacing: var(--tracking-display-3, -0.01em);
   }
 
   h4 {
     font-variation-settings: "opsz" 24;
-    letter-spacing: -0.005em;
+    letter-spacing: var(--tracking-display-4, -0.005em);
   }
 
   p {
