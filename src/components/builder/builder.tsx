@@ -12,9 +12,11 @@ import {
   Redo2,
   Smartphone,
   Tablet,
+  TabletSmartphone,
   Undo2,
 } from "lucide-react";
 
+import { AppShell, type AppDevice } from "@/components/builder/app-shell";
 import { EditableBlock } from "@/components/builder/editable-block";
 import { ExportDialog } from "@/components/builder/export-dialog";
 import { Inspector } from "@/components/builder/inspector";
@@ -36,6 +38,52 @@ const WIDTHS = [
 type WidthId = (typeof WIDTHS)[number]["id"];
 
 /**
+ * edit — rails, selection, typing.
+ * preview — the page on its own, interactive, as a visitor would meet it.
+ * app — the same page inside a device chassis with mock app chrome, to answer
+ *   "what would this look like as an app". A preview and nothing more.
+ */
+type View = "edit" | "preview" | "app";
+
+/**
+ * What the canvas sits inside: a plain column at a width, or a device.
+ *
+ * Split out so the canvas element itself — the container-query root, and the
+ * element the export reads — is identical in every view. That is what guarantees a
+ * device frame can never end up in a built page.
+ */
+function Frame({
+  view,
+  device,
+  width,
+  name,
+  children,
+}: {
+  view: View;
+  device: AppDevice;
+  width: number;
+  name: string;
+  children: React.ReactNode;
+}) {
+  if (view === "app") {
+    return (
+      <AppShell name={name} device={device}>
+        {children}
+      </AppShell>
+    );
+  }
+
+  return (
+    <div
+      className="mx-auto transition-[max-width] duration-300 ease-out"
+      style={width ? { maxWidth: width } : undefined}
+    >
+      {children}
+    </div>
+  );
+}
+
+/**
  * The builder.
  *
  * Three columns and a canvas in the middle. The canvas is the real components at
@@ -52,11 +100,18 @@ export function Builder() {
   const [selectedRun, setSelectedRun] = React.useState<string | null>(null);
   const [runs, setRuns] = React.useState<Record<string, TextRun[]>>({});
   const [width, setWidth] = React.useState<WidthId>("full");
-  const [preview, setPreview] = React.useState(false);
+  // One mode rather than two booleans: "editing while in the app frame" is not a
+  // state worth having, and a union cannot represent it by accident.
+  const [view, setView] = React.useState<View>("edit");
   const [shared, setShared] = React.useState(false);
   const canvas = React.useRef<HTMLDivElement>(null);
 
+  const editing = view === "edit";
   const active = WIDTHS.find((option) => option.id === width)!;
+  // In the app frame the width control picks the device, so "full width" has
+  // nothing to mean.
+  const widthOptions = view === "app" ? WIDTHS.filter((option) => option.width) : WIDTHS;
+  const appDevice: AppDevice = width === "tablet" ? "tablet" : "phone";
   const selected = doc.blocks.find((block) => block.id === selectedId) ?? null;
 
   // Keep selection valid when blocks come and go.
@@ -150,10 +205,10 @@ export function Builder() {
 
         <div
           role="group"
-          aria-label="Canvas width"
+          aria-label={view === "app" ? "Device" : "Canvas width"}
           className="flex shrink-0 items-center gap-0.5 rounded-sm border border-ink-line p-0.5"
         >
-          {WIDTHS.map((option) => (
+          {widthOptions.map((option) => (
             <button
               key={option.id}
               type="button"
@@ -174,21 +229,45 @@ export function Builder() {
 
         <button
           type="button"
-          onClick={() => setPreview((value) => !value)}
-          aria-pressed={preview}
+          onClick={() => setView(view === "preview" ? "edit" : "preview")}
+          aria-pressed={view === "preview"}
           className={cn(
             "inline-flex shrink-0 items-center gap-2 rounded-sm border-2 px-3 py-1.5 text-sm font-semibold transition-colors",
-            preview
+            view === "preview"
               ? "border-lime bg-lime text-ink"
               : "border-ink-line text-cream/75 hover:text-cream",
           )}
         >
-          {preview ? (
+          {view === "preview" ? (
             <MousePointer2 className="size-4" aria-hidden="true" />
           ) : (
             <Eye className="size-4" aria-hidden="true" />
           )}
-          {preview ? "Editing off" : "Preview"}
+          {view === "preview" ? "Editing off" : "Preview"}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            if (view === "app") {
+              setView("edit");
+              return;
+            }
+            // A device frame at "full width" is a contradiction, so entering the
+            // app view picks a device if one is not already chosen.
+            if (width === "full") setWidth("phone");
+            setView("app");
+          }}
+          aria-pressed={view === "app"}
+          className={cn(
+            "inline-flex shrink-0 items-center gap-2 rounded-sm border-2 px-3 py-1.5 text-sm font-semibold transition-colors",
+            view === "app"
+              ? "border-lime bg-lime text-ink"
+              : "border-ink-line text-cream/75 hover:text-cream",
+          )}
+        >
+          <TabletSmartphone className="size-4" aria-hidden="true" />
+          App
         </button>
 
         <Button variant="outlineLight" size="sm" type="button" onClick={share}>
@@ -201,14 +280,14 @@ export function Builder() {
 
       {/* Said once, plainly, rather than leaving someone on a phone to work out why
           there is nothing to drag. The canvas below is still worth having there. */}
-      {!preview && (
+      {editing && (
         <p className="shrink-0 border-b-2 border-ink-line bg-violet px-4 py-2 text-center text-xs leading-relaxed text-white md:hidden">
           Editing needs a wider screen — this is a preview on a phone.
         </p>
       )}
 
       <div className="flex min-h-0 flex-1">
-        {!preview && (
+        {editing && (
           <div className="hidden w-72 shrink-0 lg:block">
             <Library
               doc={doc}
@@ -223,7 +302,14 @@ export function Builder() {
         )}
 
         {/* Canvas */}
-        <div className="min-w-0 flex-1 overflow-y-auto bg-ink-soft p-3 md:p-6">
+        <div
+          className={cn(
+            "min-w-0 flex-1 overflow-y-auto bg-ink-soft p-3 md:p-6",
+            // The device is shorter than the canvas area, so centre it rather than
+            // leaving it hanging from the top of a dark field.
+            view === "app" && "flex items-center justify-center",
+          )}
+        >
           {doc.blocks.length === 0 ? (
             <div className="mx-auto max-w-lg rounded-3xl border-2 border-dashed border-ink-line px-6 py-14 text-center">
               <h2 className="font-display text-2xl">Nothing on the page yet</h2>
@@ -244,85 +330,93 @@ export function Builder() {
               </div>
             </div>
           ) : (
-            <div
-              className="mx-auto transition-[max-width] duration-300 ease-out"
-              style={active.width ? { maxWidth: active.width } : undefined}
-            >
-              {/*
-                The theme lives here as custom properties, and the container query
-                root lives here too. Both are why the blocks need no builder-specific
-                code: they were already written against tokens and against their own
-                width.
-              */}
-              <div
-                ref={canvas}
-                // text-ink is not decoration. The editor shell around this is ink
-                // with text-cream, and a block that sets a background but no text
-                // colour — the feature grid, the steps, the agenda — inherits from
-                // its ancestor. On the real site that ancestor is body, which is
-                // ink. In here it was the editor chrome, so every heading and icon
-                // on a white block rendered cream on white: invisible, and only
-                // below the fold, which is why the first screenshots missed it.
-                // The canvas has to restate what body states.
-                className="@container overflow-hidden rounded-2xl border-2 border-ink-line bg-cream text-ink"
-                style={themeVars(doc.theme) as React.CSSProperties}
-              >
-                {doc.blocks.map((instance) => {
-                  const meta = blockById(instance.block);
-                  const isSelected = instance.id === selectedId;
-                  return (
-                    <div
-                      key={instance.id}
-                      className={cn("relative", !preview && "cursor-pointer")}
-                      onPointerDownCapture={() => {
-                        if (!preview) setSelectedId(instance.id);
-                      }}
-                    >
-                      {/* data-builder-chrome: the export strips these, otherwise a
+            /*
+              The theme lives on this wrapper rather than on the canvas itself, so it
+              reaches the app chassis too — the device's status bar, title bar and
+              tabs are themed from the document and read as the client's app rather
+              than as a generic frame.
+            */
+            <div className="text-ink" style={themeVars(doc.theme) as React.CSSProperties}>
+              <Frame view={view} device={appDevice} width={active.width} name={doc.name}>
+                {/*
+                  The container-query root, and the element the export reads. The app
+                  chassis sits outside it, which is what keeps a device frame out of a
+                  built page.
+                */}
+                <div
+                  ref={canvas}
+                  // text-ink is not decoration. The editor shell around this is ink
+                  // with text-cream, and a block that sets a background but no text
+                  // colour — the feature grid, the steps, the agenda — inherits from
+                  // its ancestor. On the real site that ancestor is body, which is
+                  // ink. In here it was the editor chrome, so every heading and icon
+                  // on a white block rendered cream on white: invisible, and only
+                  // below the fold, which is why the first screenshots missed it.
+                  // The canvas has to restate what body states.
+                  className={cn(
+                    "@container bg-cream text-ink",
+                    view === "app"
+                      ? "min-h-full"
+                      : "overflow-hidden rounded-2xl border-2 border-ink-line",
+                  )}
+                >
+                  {doc.blocks.map((instance) => {
+                    const meta = blockById(instance.block);
+                    const isSelected = instance.id === selectedId;
+                    return (
+                      <div
+                        key={instance.id}
+                        className={cn("relative", editing && "cursor-pointer")}
+                        onPointerDownCapture={() => {
+                          if (editing) setSelectedId(instance.id);
+                        }}
+                      >
+                        {/* data-builder-chrome: the export strips these, otherwise a
                           built page ships with a selection outline drawn on it. */}
-                      {!preview && (
-                        <span
-                          aria-hidden="true"
-                          data-builder-chrome=""
-                          className={cn(
-                            "pointer-events-none absolute inset-0 z-10 border-2 transition-colors",
-                            isSelected ? "border-lime" : "border-transparent",
-                          )}
+                        {editing && (
+                          <span
+                            aria-hidden="true"
+                            data-builder-chrome=""
+                            className={cn(
+                              "pointer-events-none absolute inset-0 z-10 border-2 transition-colors",
+                              isSelected ? "border-lime" : "border-transparent",
+                            )}
+                          />
+                        )}
+                        {editing && isSelected && meta && (
+                          <span
+                            data-builder-chrome=""
+                            className="pointer-events-none absolute left-0 top-0 z-20 rounded-br-sm bg-lime px-2 py-0.5 font-mono text-[0.6rem] uppercase tracking-[0.1em] text-ink"
+                          >
+                            {meta.name}
+                          </span>
+                        )}
+                        <EditableBlock
+                          instance={instance}
+                          editing={editing}
+                          selectedRun={isSelected ? selectedRun : null}
+                          onRuns={(next) =>
+                            setRuns((current) =>
+                              current[instance.id] === next
+                                ? current
+                                : { ...current, [instance.id]: next },
+                            )
+                          }
+                          onSelectRun={setSelectedRun}
+                          onCommit={(key, value) =>
+                            dispatch({ type: "setText", id: instance.id, key, value })
+                          }
                         />
-                      )}
-                      {!preview && isSelected && meta && (
-                        <span
-                          data-builder-chrome=""
-                          className="pointer-events-none absolute left-0 top-0 z-20 rounded-br-sm bg-lime px-2 py-0.5 font-mono text-[0.6rem] uppercase tracking-[0.1em] text-ink"
-                        >
-                          {meta.name}
-                        </span>
-                      )}
-                      <EditableBlock
-                        instance={instance}
-                        editing={!preview}
-                        selectedRun={isSelected ? selectedRun : null}
-                        onRuns={(next) =>
-                          setRuns((current) =>
-                            current[instance.id] === next
-                              ? current
-                              : { ...current, [instance.id]: next },
-                          )
-                        }
-                        onSelectRun={setSelectedRun}
-                        onCommit={(key, value) =>
-                          dispatch({ type: "setText", id: instance.id, key, value })
-                        }
-                      />
-                    </div>
-                  );
-                })}
-              </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </Frame>
             </div>
           )}
         </div>
 
-        {!preview && (
+        {editing && (
           <div className="hidden w-80 shrink-0 md:block">
             <Inspector
               doc={doc}

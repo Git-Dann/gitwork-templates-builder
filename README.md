@@ -95,6 +95,20 @@ And the observer must not run while someone is typing — the first version reve
 every keystroke as it was typed, which reads as dropped letters rather than as a
 bug in an observer. Hence the `contenteditable` guard in `sync()`.
 
+**The App button is a preview, and only that.** It puts the same canvas inside a
+device chassis with mock app chrome — status bar, title bar, tab bar, themed from
+the document so it reads as the client's app. The chrome is drawn, not operable:
+`aria-hidden` spans rather than buttons, nothing focusable, and a caption saying so.
+A row of tappable-looking tabs that do nothing is the exact thing this project keeps
+refusing to ship.
+
+The chassis wraps the canvas from outside, and the canvas element is byte-identical
+in all three views — same container-query root, same element the export reads. That
+is what makes it impossible for a device frame to end up in a built page, and
+`builder.spec.ts` asserts the built output contains no status bar and no tabs. In the
+app view the width control becomes the device picker, because a device frame at
+"full width" means nothing.
+
 **Blocks are inert while editing.** Clicking a tab inside a block would reshuffle
 the thing you were about to type into, and would move the structural keys under
 your feet. Preview mode hands interactivity back.

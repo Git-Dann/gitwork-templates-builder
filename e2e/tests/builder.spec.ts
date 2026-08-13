@@ -195,6 +195,51 @@ test.describe("builder", () => {
     expect(pointerEvents).toBe("auto");
   });
 
+  test("the app view puts the page in a device, and stays out of the build", async ({ page }) => {
+    await page.goto("/builder");
+    await page.waitForTimeout(2500);
+
+    await page.getByRole("button", { name: "App", exact: true }).click();
+    await page.waitForTimeout(1000);
+
+    const framed = await page.evaluate(() => {
+      const block = document.querySelector("[data-block-id]")!;
+      const canvas = block.parentElement!.parentElement!;
+      const grid = document.querySelector("[data-block-id] .grid");
+      return {
+        canvasWidth: Math.round(canvas.getBoundingClientRect().width),
+        rails: document.querySelectorAll("aside").length,
+        // The chrome is drawn, not operable: nothing in it may take focus.
+        focusableChrome: document.querySelectorAll(
+          "[aria-hidden='true'] button, [aria-hidden='true'] a, [aria-hidden='true'] input",
+        ).length,
+        // Container queries, not a transform: the hero collapses to one column.
+        heroColumns: grid ? getComputedStyle(grid).gridTemplateColumns.split(" ").length : 0,
+      };
+    });
+
+    expect(framed.canvasWidth).toBe(390);
+    expect(framed.rails).toBe(0);
+    expect(framed.focusableChrome).toBe(0);
+    expect(framed.heroColumns).toBe(1);
+    await expect(page.getByText(/the app chrome are a mock-up/i)).toBeVisible();
+
+    // Building from the app view must produce the page, not the device. The chassis
+    // sits outside the element the export reads, which is what guarantees it.
+    await page.getByRole("button", { name: "Build", exact: true }).click();
+    await page.waitForTimeout(3000);
+    const built = await page.locator("[role='dialog'] pre").innerText();
+    expect(built).toContain("<!doctype html>");
+    expect(built).not.toContain("9:41");
+    expect(built).not.toContain("Saved");
+    await page.keyboard.press("Escape");
+
+    // And the editor comes back.
+    await page.getByRole("button", { name: "App", exact: true }).click();
+    await page.waitForTimeout(600);
+    await expect(page.locator("aside")).toHaveCount(2);
+  });
+
   test("a design can be shared as a link", async ({ page, context }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.goto("/builder");
