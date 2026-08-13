@@ -34,7 +34,9 @@ export function PullQuoteBlock() {
             </span>
             <span className="text-sm leading-snug text-ink">
               <span className="block font-semibold">Rachel Coombe</span>
-              <span className="block text-ink/75">Practice manager, Pennine Dental</span>
+              {/* Full-strength ink, not an alpha: coral is dark enough that
+                  text-ink/75 lands at 3.76 against a 4.5 requirement. */}
+              <span className="block">Practice manager, Pennine Dental</span>
             </span>
           </figcaption>
         </figure>
@@ -47,7 +49,7 @@ export function PullQuoteBlock() {
                 <span className="opsz-md block font-display text-2xl font-bold text-ink @xl:text-4xl">
                   {outcome.figure}
                 </span>
-                <span className="mt-1.5 block font-mono text-[0.62rem] uppercase tracking-[0.1em] text-ink/75">
+                <span className="mt-1.5 block font-mono text-[0.62rem] uppercase tracking-[0.1em] text-ink">
                   {outcome.label}
                 </span>
               </dd>

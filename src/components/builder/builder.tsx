@@ -1,0 +1,332 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import {
+  ArrowLeft,
+  Check,
+  Eye,
+  Link2,
+  Monitor,
+  MousePointer2,
+  Redo2,
+  Smartphone,
+  Tablet,
+  Undo2,
+} from "lucide-react";
+
+import { EditableBlock } from "@/components/builder/editable-block";
+import { ExportDialog } from "@/components/builder/export-dialog";
+import { Inspector } from "@/components/builder/inspector";
+import { Library } from "@/components/builder/library";
+import type { TextRun } from "@/components/builder/text-runs";
+import { blockById } from "@/components/demo/registry";
+import { Button } from "@/components/ui/button";
+import { presets } from "@/lib/builder/presets";
+import { encodeDoc, useBuilder } from "@/lib/builder/store";
+import { themeVars } from "@/lib/builder/types";
+import { cn } from "@/lib/utils";
+
+const WIDTHS = [
+  { id: "phone", label: "Phone", width: 390, Icon: Smartphone },
+  { id: "tablet", label: "Tablet", width: 820, Icon: Tablet },
+  { id: "full", label: "Full width", width: 0, Icon: Monitor },
+] as const;
+
+type WidthId = (typeof WIDTHS)[number]["id"];
+
+/**
+ * The builder.
+ *
+ * Three columns and a canvas in the middle. The canvas is the real components at
+ * the real width, with the document's theme applied as CSS custom properties on the
+ * wrapper — which is why changing a colour recolours 22 blocks at once and costs
+ * nothing: the blocks were already written against tokens.
+ *
+ * The width control narrows the canvas rather than scaling it, and the canvas is a
+ * container-query root, so the blocks reflow exactly as they would on a device.
+ */
+export function Builder() {
+  const { doc, dispatch, canUndo, canRedo } = useBuilder();
+  const [selectedId, setSelectedId] = React.useState<string | null>(null);
+  const [selectedRun, setSelectedRun] = React.useState<string | null>(null);
+  const [runs, setRuns] = React.useState<Record<string, TextRun[]>>({});
+  const [width, setWidth] = React.useState<WidthId>("full");
+  const [preview, setPreview] = React.useState(false);
+  const [shared, setShared] = React.useState(false);
+  const canvas = React.useRef<HTMLDivElement>(null);
+
+  const active = WIDTHS.find((option) => option.id === width)!;
+  const selected = doc.blocks.find((block) => block.id === selectedId) ?? null;
+
+  // Keep selection valid when blocks come and go.
+  React.useEffect(() => {
+    if (selectedId && !doc.blocks.some((block) => block.id === selectedId)) {
+      setSelectedId(null);
+      setSelectedRun(null);
+    }
+  }, [doc.blocks, selectedId]);
+
+  React.useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      const typing =
+        target?.isContentEditable ||
+        ["INPUT", "TEXTAREA", "SELECT"].includes(target?.tagName ?? "");
+      if (typing) return;
+
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "z") {
+        event.preventDefault();
+        dispatch({ type: event.shiftKey ? "redo" : "undo" });
+      }
+      if (event.key === "Escape") {
+        setSelectedRun(null);
+        setSelectedId(null);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [dispatch]);
+
+  const share = async () => {
+    const url = `${window.location.origin}${window.location.pathname}#d=${encodeDoc(doc)}`;
+    window.history.replaceState(null, "", `#d=${encodeDoc(doc)}`);
+    try {
+      await navigator.clipboard.writeText(url);
+      setShared(true);
+      window.setTimeout(() => setShared(false), 1800);
+    } catch {
+      setShared(false);
+    }
+  };
+
+  return (
+    <div className="flex h-dvh flex-col overflow-hidden bg-ink text-cream">
+      {/* Top bar */}
+      <header className="flex shrink-0 flex-wrap items-center gap-2 border-b-2 border-ink-line px-3 py-2 md:gap-3">
+        <Link
+          href="/demo"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-xs px-1.5 py-1 text-sm font-medium text-cream/65 transition-colors hover:text-lime"
+        >
+          <ArrowLeft className="size-4" aria-hidden="true" />
+          <span className="hidden sm:inline">Kit</span>
+        </Link>
+
+        <span className="h-5 w-px shrink-0 bg-ink-line" aria-hidden="true" />
+
+        {/* The name field needs room to be worth having; below sm the toolbar's
+            controls matter more, so it gives up its space rather than collapsing to
+            a two-character sliver. */}
+        <label className="hidden min-w-0 flex-1 sm:block">
+          <span className="sr-only">Page name</span>
+          <input
+            value={doc.name}
+            onChange={(event) => dispatch({ type: "rename", name: event.target.value })}
+            className="w-full min-w-0 rounded-xs bg-transparent px-1.5 py-1 font-display text-lg font-bold text-cream"
+          />
+        </label>
+        <span className="flex-1 sm:hidden" aria-hidden="true" />
+
+        <div className="flex shrink-0 items-center gap-0.5 rounded-sm border border-ink-line p-0.5">
+          <button
+            type="button"
+            onClick={() => dispatch({ type: "undo" })}
+            disabled={!canUndo}
+            aria-label="Undo"
+            className="grid size-8 place-items-center rounded-xs text-cream/65 transition-colors hover:bg-cream/10 hover:text-cream disabled:opacity-25"
+          >
+            <Undo2 className="size-4" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={() => dispatch({ type: "redo" })}
+            disabled={!canRedo}
+            aria-label="Redo"
+            className="grid size-8 place-items-center rounded-xs text-cream/65 transition-colors hover:bg-cream/10 hover:text-cream disabled:opacity-25"
+          >
+            <Redo2 className="size-4" aria-hidden="true" />
+          </button>
+        </div>
+
+        <div
+          role="group"
+          aria-label="Canvas width"
+          className="flex shrink-0 items-center gap-0.5 rounded-sm border border-ink-line p-0.5"
+        >
+          {WIDTHS.map((option) => (
+            <button
+              key={option.id}
+              type="button"
+              onClick={() => setWidth(option.id)}
+              aria-pressed={width === option.id}
+              aria-label={option.label}
+              className={cn(
+                "grid size-8 place-items-center rounded-xs transition-colors",
+                width === option.id
+                  ? "bg-cream text-ink"
+                  : "text-cream/60 hover:bg-cream/10 hover:text-cream",
+              )}
+            >
+              <option.Icon className="size-4" aria-hidden="true" />
+            </button>
+          ))}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setPreview((value) => !value)}
+          aria-pressed={preview}
+          className={cn(
+            "inline-flex shrink-0 items-center gap-2 rounded-sm border-2 px-3 py-1.5 text-sm font-semibold transition-colors",
+            preview
+              ? "border-lime bg-lime text-ink"
+              : "border-ink-line text-cream/75 hover:text-cream",
+          )}
+        >
+          {preview ? (
+            <MousePointer2 className="size-4" aria-hidden="true" />
+          ) : (
+            <Eye className="size-4" aria-hidden="true" />
+          )}
+          {preview ? "Editing off" : "Preview"}
+        </button>
+
+        <Button variant="outlineLight" size="sm" type="button" onClick={share}>
+          {shared ? <Check aria-hidden="true" /> : <Link2 aria-hidden="true" />}
+          {shared ? "Link copied" : "Share"}
+        </Button>
+
+        <ExportDialog doc={doc} canvas={canvas} />
+      </header>
+
+      {/* Said once, plainly, rather than leaving someone on a phone to work out why
+          there is nothing to drag. The canvas below is still worth having there. */}
+      {!preview && (
+        <p className="shrink-0 border-b-2 border-ink-line bg-violet px-4 py-2 text-center text-xs leading-relaxed text-white md:hidden">
+          Editing needs a wider screen — this is a preview on a phone.
+        </p>
+      )}
+
+      <div className="flex min-h-0 flex-1">
+        {!preview && (
+          <div className="hidden w-72 shrink-0 lg:block">
+            <Library
+              doc={doc}
+              dispatch={dispatch}
+              selectedId={selectedId}
+              onSelect={(id) => {
+                setSelectedId(id);
+                setSelectedRun(null);
+              }}
+            />
+          </div>
+        )}
+
+        {/* Canvas */}
+        <div className="min-w-0 flex-1 overflow-y-auto bg-ink-soft p-3 md:p-6">
+          {doc.blocks.length === 0 ? (
+            <div className="mx-auto max-w-lg rounded-3xl border-2 border-dashed border-ink-line px-6 py-14 text-center">
+              <h2 className="font-display text-2xl">Nothing on the page yet</h2>
+              <p className="mt-3 text-sm leading-relaxed text-cream/60">
+                Add blocks from the left, or start from one of the kits.
+              </p>
+              <div className="mt-6 flex flex-wrap justify-center gap-2">
+                {presets.map((preset) => (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    onClick={() => dispatch({ type: "load", doc: preset.doc })}
+                    className="rounded-sm border-2 border-ink-line px-3 py-2 text-sm font-semibold transition-colors hover:border-lime hover:text-lime"
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div
+              className="mx-auto transition-[max-width] duration-300 ease-out"
+              style={active.width ? { maxWidth: active.width } : undefined}
+            >
+              {/*
+                The theme lives here as custom properties, and the container query
+                root lives here too. Both are why the blocks need no builder-specific
+                code: they were already written against tokens and against their own
+                width.
+              */}
+              <div
+                ref={canvas}
+                className="@container overflow-hidden rounded-2xl border-2 border-ink-line bg-cream"
+                style={themeVars(doc.theme) as React.CSSProperties}
+              >
+                {doc.blocks.map((instance) => {
+                  const meta = blockById(instance.block);
+                  const isSelected = instance.id === selectedId;
+                  return (
+                    <div
+                      key={instance.id}
+                      className={cn("relative", !preview && "cursor-pointer")}
+                      onPointerDownCapture={() => {
+                        if (!preview) setSelectedId(instance.id);
+                      }}
+                    >
+                      {/* data-builder-chrome: the export strips these, otherwise a
+                          built page ships with a selection outline drawn on it. */}
+                      {!preview && (
+                        <span
+                          aria-hidden="true"
+                          data-builder-chrome=""
+                          className={cn(
+                            "pointer-events-none absolute inset-0 z-10 border-2 transition-colors",
+                            isSelected ? "border-lime" : "border-transparent",
+                          )}
+                        />
+                      )}
+                      {!preview && isSelected && meta && (
+                        <span
+                          data-builder-chrome=""
+                          className="pointer-events-none absolute left-0 top-0 z-20 rounded-br-sm bg-lime px-2 py-0.5 font-mono text-[0.6rem] uppercase tracking-[0.1em] text-ink"
+                        >
+                          {meta.name}
+                        </span>
+                      )}
+                      <EditableBlock
+                        instance={instance}
+                        editing={!preview}
+                        selectedRun={isSelected ? selectedRun : null}
+                        onRuns={(next) =>
+                          setRuns((current) =>
+                            current[instance.id] === next
+                              ? current
+                              : { ...current, [instance.id]: next },
+                          )
+                        }
+                        onSelectRun={setSelectedRun}
+                        onCommit={(key, value) =>
+                          dispatch({ type: "setText", id: instance.id, key, value })
+                        }
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {!preview && (
+          <div className="hidden w-80 shrink-0 md:block">
+            <Inspector
+              doc={doc}
+              dispatch={dispatch}
+              selectedId={selectedId}
+              runs={selected ? (runs[selected.id] ?? []) : []}
+              selectedRun={selectedRun}
+              onSelectRun={setSelectedRun}
+            />
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

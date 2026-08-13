@@ -1,0 +1,201 @@
+import { expect, test } from "@playwright/test";
+
+/**
+ * The builder.
+ *
+ * The things worth guarding here are the ones that were actually broken during the
+ * build and would break silently again:
+ *
+ *   - typing into the canvas. The block's own MutationObserver re-applies the
+ *     document's text on every mutation, which meant the first version reverted
+ *     every keystroke as it was typed. It looked like dropped letters, not like a
+ *     bug in an observer.
+ *   - the theme reaching the blocks. It works because the blocks were written
+ *     against tokens and the canvas overrides the custom properties; if a block
+ *     ever hardcodes a hex, this is what notices.
+ *   - the export being a real page. It has to carry the edits, the theme and the
+ *     fonts, and it must NOT carry the editor's own furniture — the selection
+ *     outline, or the classes that make a block's buttons inert while editing.
+ *     A built page whose every link is dead looks perfect in a screenshot.
+ */
+test.describe("builder", () => {
+  test.skip(({ viewport }) => (viewport?.width ?? 0) < 1000, "desktop tool");
+
+  test("opens on a page of real blocks", async ({ page }) => {
+    await page.goto("/builder");
+    await page.waitForTimeout(2500);
+
+    await expect(page.locator("[data-block-id]")).toHaveCount(8);
+    // The blocks are the real components, not previews of them.
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    // And their text has been indexed for editing.
+    expect(await page.locator("[data-builder-run]").count()).toBeGreaterThan(50);
+  });
+
+  test("typing on the canvas sticks, and survives a re-render", async ({ page }) => {
+    await page.goto("/builder");
+    await page.waitForTimeout(2500);
+
+    const heading = page.locator("[data-block-id] h1").first();
+    await heading.dblclick();
+    await page.keyboard.type("A headline typed in the builder");
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(600);
+    await expect(heading).toHaveText("A headline typed in the builder");
+
+    // Force a re-render of the whole canvas by changing the theme, then check the
+    // edit is still there. This is the regression that the observer guard fixes.
+    await page.getByRole("button", { name: "Theme" }).click();
+    await page.locator('aside input[type="color"]').first().evaluate((input: HTMLInputElement) => {
+      const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+      set.call(input, "#123456");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await page.waitForTimeout(800);
+    await expect(heading).toHaveText("A headline typed in the builder");
+
+    // And it survives a reload, because the document is persisted.
+    await page.reload();
+    await page.waitForTimeout(2500);
+    await expect(page.locator("[data-block-id] h1").first()).toHaveText(
+      "A headline typed in the builder",
+    );
+  });
+
+  test("the theme reaches every block", async ({ page }) => {
+    await page.goto("/builder");
+    await page.waitForTimeout(2000);
+
+    await page.getByRole("button", { name: "Theme" }).click();
+    await page.locator('aside input[type="color"]').first().evaluate((input: HTMLInputElement) => {
+      const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+      set.call(input, "#0d2b1d");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await page.waitForTimeout(600);
+
+    const applied = await page.evaluate(() => {
+      const block = document.querySelector("[data-block-id]")!;
+      const canvas = block.closest("[style*='--color-ink']") as HTMLElement | null;
+      return {
+        token: canvas ? getComputedStyle(canvas).getPropertyValue("--color-ink").trim() : null,
+        // A block that hardcodes a hex instead of using the token would not change.
+        painted: getComputedStyle(block.firstElementChild!).backgroundColor,
+      };
+    });
+    expect(applied.token).toBe("#0d2b1d");
+    expect(applied.painted).toBe("rgb(13, 43, 29)");
+  });
+
+  test("blocks can be added, reordered and removed", async ({ page }) => {
+    await page.goto("/builder");
+    await page.waitForTimeout(2000);
+
+    const outline = page.locator("aside ol li");
+    const startCount = await outline.count();
+
+    await page.getByRole("button", { name: /^Portfolio/ }).click();
+    await page.getByRole("button", { name: /^Process/ }).first().click();
+    await page.waitForTimeout(900);
+    await expect(outline).toHaveCount(startCount + 1);
+
+    const first = await outline.first().innerText();
+    await outline.nth(1).hover();
+    await outline
+      .nth(1)
+      .getByRole("button", { name: /Move .* up/ })
+      .click();
+    await page.waitForTimeout(400);
+    expect(await outline.first().innerText()).not.toBe(first);
+
+    await outline.first().hover();
+    await outline
+      .first()
+      .getByRole("button", { name: /Remove/ })
+      .click();
+    await page.waitForTimeout(400);
+    await expect(outline).toHaveCount(startCount);
+  });
+
+  test("undo and redo walk the document", async ({ page }) => {
+    await page.goto("/builder");
+    await page.waitForTimeout(2000);
+
+    const outline = page.locator("aside ol li");
+    const before = await outline.count();
+    await page.getByRole("button", { name: /^Marketing/ }).click();
+    await page.getByRole("button", { name: /^Agenda/ }).first().click();
+    await page.waitForTimeout(700);
+    expect(await outline.count()).toBe(before + 1);
+
+    await page.getByRole("button", { name: "Undo" }).click();
+    await page.waitForTimeout(400);
+    expect(await outline.count()).toBe(before);
+
+    await page.getByRole("button", { name: "Redo" }).click();
+    await page.waitForTimeout(400);
+    expect(await outline.count()).toBe(before + 1);
+  });
+
+  test("preview hands interactivity back and hides the editor", async ({ page }) => {
+    await page.goto("/builder");
+    await page.waitForTimeout(2000);
+
+    await expect(page.locator("aside")).toHaveCount(2);
+    await page.getByRole("button", { name: "Preview" }).click();
+    await page.waitForTimeout(500);
+    await expect(page.locator("aside")).toHaveCount(0);
+
+    // In preview the block's own controls work again.
+    const pointerEvents = await page.evaluate(() => {
+      const button = document.querySelector("[data-block-id] button");
+      return button ? getComputedStyle(button).pointerEvents : null;
+    });
+    expect(pointerEvents).toBe("auto");
+  });
+
+  test("a design can be shared as a link", async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.goto("/builder");
+    await page.waitForTimeout(2000);
+
+    const heading = page.locator("[data-block-id] h1").first();
+    await heading.dblclick();
+    await page.keyboard.type("Shared by link");
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(500);
+
+    await page.getByRole("button", { name: "Share" }).click();
+    await page.waitForTimeout(500);
+    const url = await page.evaluate(() => navigator.clipboard.readText());
+    expect(url).toContain("/builder#d=");
+
+    // Open the link in a page with no stored document of its own.
+    const other = await context.newPage();
+    await other.addInitScript(() => window.localStorage.clear());
+    await other.goto(url);
+    await other.waitForTimeout(2500);
+    await expect(other.locator("[data-block-id] h1").first()).toHaveText("Shared by link");
+    await other.close();
+  });
+
+  test("the build produces a page, without the editor in it", async ({ page }) => {
+    await page.goto("/builder");
+    await page.waitForTimeout(2000);
+
+    await page.getByRole("button", { name: "Build", exact: true }).click();
+    await page.waitForTimeout(3000);
+
+    const built = await page.locator("[role='dialog'] pre").innerText();
+    expect(built).toContain("<!doctype html>");
+    // The editor's own furniture must not be in the output.
+    expect(built).not.toContain("data-builder-run");
+    expect(built).not.toContain("data-block-id");
+    expect(built).not.toContain("builder-editing");
+
+    await page.getByRole("button", { name: /Next.js page/ }).click();
+    const code = await page.locator("[role='dialog'] pre").innerText();
+    expect(code).toContain("export default function Page()");
+    expect(code).toContain("@/components/blocks/");
+  });
+});

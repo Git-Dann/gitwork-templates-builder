@@ -281,3 +281,5 @@ export const blocks: BlockMeta[] = [
 ];
 
 export const blocksForKit = (kit: KitId) => blocks.filter((block) => block.kit === kit);
+
+export const blockById = (id: string) => blocks.find((block) => block.id === id);

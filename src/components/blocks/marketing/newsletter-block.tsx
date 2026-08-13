@@ -47,13 +47,13 @@ export function NewsletterBlock() {
     <div className="@container bg-violet px-5 py-12 text-white @xl:px-8 @xl:py-16">
       <div className="mx-auto grid max-w-4xl items-center gap-9 @3xl:grid-cols-[1.1fr_0.9fr]">
         <div>
-          <Badge variant="outlineLight" className="border-white/40 text-white/85">
+          <Badge variant="outlineLight" className="border-white/55 text-white">
             Monthly, not weekly
           </Badge>
           <h2 className="mt-5 font-display text-3xl leading-tight @xl:text-4xl">
             One email a month about building faster
           </h2>
-          <p className="mt-4 max-w-md text-[0.95rem] leading-relaxed text-white/80">
+          <p className="mt-4 max-w-md text-[0.95rem] leading-relaxed text-white">
             What we shipped, what broke, and the bits of the process worth stealing. No sequences,
             no webinars.
           </p>

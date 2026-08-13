@@ -28,7 +28,7 @@ export const site = {
 } as const;
 
 export const nav = [
-  { href: "/#why", label: "Why Launch Kit" },
   { href: "/#how", label: "How it works" },
   { href: "/demo", label: "Live blocks" },
+  { href: "/builder", label: "Builder" },
 ] as const;

@@ -57,7 +57,7 @@ export function DemoSiteCards() {
                       <span className="block font-display text-xl leading-tight text-ink">
                         {demo.brand}
                       </span>
-                      <span className="mt-0.5 block font-mono text-[0.65rem] uppercase tracking-[0.12em] text-ink/70">
+                      <span className="mt-0.5 block font-mono text-[0.65rem] uppercase tracking-[0.12em] text-ink">
                         {kit.name} kit
                       </span>
                     </span>

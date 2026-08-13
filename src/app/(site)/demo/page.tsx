@@ -63,6 +63,29 @@ export default function DemoPage() {
         </div>
       </section>
 
+      <section className="border-b-2 border-ink bg-violet py-12 text-white md:py-14">
+        <div className="shell flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+          <div className="max-w-2xl">
+            <Badge variant="outlineLight" className="border-white/55 text-white">
+              Proof of concept
+            </Badge>
+            <h2 className="mt-4 font-display text-2xl leading-tight md:text-3xl">
+              Or build a page out of them yourself
+            </h2>
+            <p className="mt-3 text-[0.95rem] leading-relaxed text-white/90">
+              Drop blocks in, drag them around, type straight onto the page, change the palette, and
+              build it out as a working page or a Next.js route. No Figma in the loop.
+            </p>
+          </div>
+          <Button asChild variant="lime" size="lg" className="shrink-0">
+            <Link href="/builder">
+              Open the builder
+              <ArrowUpRight aria-hidden="true" />
+            </Link>
+          </Button>
+        </div>
+      </section>
+
       <DemoSiteCards />
 
       <section id="blocks" className="scroll-mt-16 bg-cream pb-20 pt-14 md:pb-28 md:pt-16">

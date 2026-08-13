@@ -10,6 +10,8 @@ Five routes:
   rendered and interactive, with a device-width toggle.
 - `/preview/saas`, `/preview/portfolio`, `/preview/marketing` — each kit
   assembled into a complete site, dressed as a fictional client.
+- `/builder` — a proof of concept: assemble a page from the blocks, edit the copy
+  on the canvas, retheme it, and build it out.
 
 ## Running it
 
@@ -64,6 +66,55 @@ scripts/build-lottie.mjs  authors public/lottie/*.json from the palette
 ```
 
 ## Things worth knowing before you change something
+
+## The builder
+
+`/builder` is the proof of concept: pick blocks, reorder them, type onto the page,
+change the palette, build it out. Three ideas carry it, and each of them exists
+because the blocks were already written a particular way.
+
+**The theme is CSS custom properties, so retheming is free.** The canvas sets
+`--color-*` and the radius scale on its wrapper, and 22 blocks change colour
+together — no per-block work, no build step, no re-render. This only works because
+every block was written against tokens; a block that hardcodes a hex would sit
+there unchanged, and `e2e/tests/builder.spec.ts` asserts that the token actually
+reaches the paint.
+
+**Text is edited in the rendered DOM, not passed as props.** The blocks hold their
+copy in module constants, which is right for a kit and wrong for a builder.
+Rewriting 22 components to accept content props would be a week of work that also
+makes every block worse to read, so `text-runs.ts` walks the rendered text nodes
+instead, keys each one by its structural path, and applies the document's
+overrides. A `MutationObserver` re-applies them when a block changes its own DOM,
+which is what makes an edited price survive flipping to annual billing.
+
+Two things to know before touching that. Keys are paths, not indices, because
+several of these blocks change shape when you interact with them; an override whose
+path is currently absent stays in the document and comes back when that shape does.
+And the observer must not run while someone is typing — the first version reverted
+every keystroke as it was typed, which reads as dropped letters rather than as a
+bug in an observer. Hence the `contenteditable` guard in `sync()`.
+
+**Blocks are inert while editing.** Clicking a tab inside a block would reshuffle
+the thing you were about to type into, and would move the structural keys under
+your feet. Preview mode hands interactivity back.
+
+**Two outputs, and only one of them can be honest yet.** The static page is real:
+the canvas markup, the site's compiled CSS inlined, the webfonts embedded as data
+URIs, the theme applied — it opens and works with no server and no network. The
+Next.js page is the code for a repository, and it says in its own header that text
+edits come out as data rather than props, because the blocks have no content props
+to receive them. A generator that silently dropped your edits would be worse than
+one that tells you where they went.
+
+The export also strips the editor's own furniture — the selection outline, and the
+classes that make a block's controls inert. Leaving those in would ship a page
+whose every link and button is dead, which looks perfect in a screenshot.
+
+**A design lives in two places, neither of them a database.** localStorage keeps
+what you were working on; the URL hash carries an entire document, so a design can
+be sent to someone as a link. That link is the whole artefact, which is the feature
+that makes this usable for iterating with a client.
 
 **"Add to Figma" is a button with no export behind it, on purpose.** The export is
 not built. `FigmaButton` is therefore a real, first-class button wherever a client

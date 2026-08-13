@@ -40,6 +40,39 @@ for (const path of PAGES) {
   });
 }
 
+/**
+ * The gallery only mounts the active kit's tab, so a sweep of /demo audits eight
+ * blocks and never sees the other fourteen. That hid a real contrast failure in the
+ * newsletter block for as long as this suite has existed — white/80 on violet, 3.96
+ * against a 4.5 requirement — because the Marketing tab was never open when axe ran.
+ */
+for (const kit of ["Portfolio", "Marketing"]) {
+  test(`the ${kit} tab has no WCAG A/AA violations either`, async ({ page }) => {
+    await page.goto("/demo");
+    await page.getByRole("tab", { name: new RegExp(`^${kit}`) }).click();
+    await page.waitForTimeout(2500);
+
+    const results = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+      .analyze();
+
+    if (results.violations.length) {
+      console.log(
+        JSON.stringify(
+          results.violations.map((v) => ({
+            id: v.id,
+            impact: v.impact,
+            nodes: v.nodes.slice(0, 3).map((n) => n.html.slice(0, 160)),
+          })),
+          null,
+          2,
+        ),
+      );
+    }
+    expect(results.violations).toEqual([]);
+  });
+}
+
 test("/demo keeps a valid heading order across every block", async ({ page }) => {
   await page.goto("/demo");
   await page.waitForTimeout(1500);
