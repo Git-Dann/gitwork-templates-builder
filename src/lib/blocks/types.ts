@@ -220,16 +220,28 @@ export const WORDMARK_TREATMENTS = [
 export const wordmarkTreatment = z.enum(WORDMARK_TREATMENTS);
 export type WordmarkTreatment = (typeof WORDMARK_TREATMENTS)[number];
 
-/** A link the client controls. Internal path or absolute URL, never javascript:. */
+/**
+ * A destination the client controls. Internal path, in-page fragment or absolute
+ * URL, and nothing else — `javascript:` and `data:` are the reason this is a
+ * refinement rather than a plain string.
+ *
+ * Separate from `linkSchema` because some blocks need the destination without a
+ * label: a card whose whole surface is the link takes its words from the item it
+ * is showing, and the one phrase that does repeat ("Read the case study") belongs
+ * to the block rather than to each of its six items.
+ */
+export const hrefSchema = z
+  .string()
+  .min(1)
+  .refine(
+    (value) => value.startsWith("/") || value.startsWith("#") || /^https?:\/\//.test(value),
+    { message: "Links must start with /, # or http(s)://" },
+  );
+
+/** A link the client controls: where it goes, and what it says. */
 export const linkSchema = z.object({
   label: z.string().min(1).max(40),
-  href: z
-    .string()
-    .min(1)
-    .refine(
-      (value) => value.startsWith("/") || value.startsWith("#") || /^https?:\/\//.test(value),
-      { message: "Links must start with /, # or http(s)://" },
-    ),
+  href: hrefSchema,
 });
 
 export type BlockLink = z.infer<typeof linkSchema>;

@@ -23,9 +23,10 @@ export default function PortfolioPreviewPage() {
       blocks={{
         "portfolio-case-study": CaseStudyHeaderBlock,
         "portfolio-quote": PullQuoteBlock,
-        // The work grid's cards link to a case study. On this page there is one,
-        // at the top, so they stay here rather than leaving for it.
-        "portfolio-grid": () => <ProjectGridBlock caseStudyHref="#top" />,
+        // Each card now carries its own case-study URL in content, rather than
+        // the page handing the whole grid one destination. The defaults point at
+        // this page's own case-study header, so the cards still land there.
+        "portfolio-grid": ProjectGridBlock,
         "portfolio-process": ProcessBlock,
         "portfolio-availability": AvailabilityBlock,
         "portfolio-contact": ContactBlock,

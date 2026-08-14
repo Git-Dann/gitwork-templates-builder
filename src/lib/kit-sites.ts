@@ -73,7 +73,7 @@ export const kitSites: Record<KitId, KitSite> = {
     header: "border-ink-line bg-ink text-cream on-ink",
     footer: "bg-ink text-cream on-ink",
     mark: "bg-lime text-ink",
-    cta: { label: "Start free", href: "#pricing", variant: "lime" },
+    cta: { label: "Start a trial", href: "#pricing", variant: "lime" },
     sections: [
       { block: "saas-hero", id: "top" },
       { block: "saas-logos", id: "customers" },

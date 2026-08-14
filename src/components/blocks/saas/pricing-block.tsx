@@ -1,158 +1,208 @@
-"use client";
+import { z } from "zod";
 
-import * as React from "react";
-import { Check } from "lucide-react";
-
+import { BlockHeading } from "@/components/blocks/heading";
+import { PricingTiers } from "@/components/blocks/saas/pricing-tiers";
+import { withDefaults } from "@/components/blocks/render";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { defineBlock, linkSchema, type BlockProps } from "@/lib/blocks/types";
 import { cn } from "@/lib/utils";
 
 /**
  * SaaS · Pricing table with a billing-period switch.
  *
- * Responsive via container queries (@xl/@3xl), not viewport breakpoints, so the
- * block reflows to its own width. That is what makes the demo's device toggle
- * honest: at 390px the columns stack for real.
+ * The definition and the intro copy; the switch and the tiers are a client island
+ * in pricing-tiers.tsx, which is where the reasoning about the split lives.
+ *
+ * Prices are numbers and the annual total is computed, not stored. A stored total
+ * is a second source of truth for a figure a client will change and forget to
+ * recalculate, and the version that disagrees with the monthly price is the one
+ * they will not notice.
+ *
+ * Each tier's CTA is a link the client owns, not a button. The old block rendered
+ * `type="button"` with no handler, so pressing it did nothing at all — which reads
+ * as broken rather than as unfinished. On this kit's own page the defaults point at
+ * the closing CTA band, which is a section that genuinely exists.
  */
-const tiers = [
-  {
-    name: "Starter",
-    monthly: 19,
-    annual: 15,
-    blurb: "For a single site and one editor.",
-    features: ["1 project", "Preview deploys", "Community support", "Core block library"],
-    cta: "Start free trial",
-    highlight: false,
-  },
-  {
-    name: "Studio",
-    monthly: 49,
-    annual: 39,
-    blurb: "For agencies running several clients at once.",
-    features: [
-      "10 projects",
-      "Custom design tokens",
-      "Priority support",
-      "Full block library",
-      "Client review links",
-    ],
-    cta: "Start free trial",
-    highlight: true,
-  },
-  {
-    name: "Enterprise",
-    monthly: 129,
-    annual: 105,
-    blurb: "For teams with procurement and an SLA.",
-    features: ["Unlimited projects", "SSO & audit log", "Dedicated engineer", "99.9% uptime SLA"],
-    cta: "Talk to sales",
-    highlight: false,
-  },
-];
 
-export function PricingBlock() {
-  const [annual, setAnnual] = React.useState(false);
+const tierSchema = z.object({
+  name: z.string().min(1).max(30),
+  /** Per month, in whole units of `currency`. */
+  monthly: z.number().int().min(0).max(99999),
+  /** Per month when billed annually. The yearly figure is this times twelve. */
+  annual: z.number().int().min(0).max(99999),
+  blurb: z.string().min(1).max(120),
+  features: z.array(z.string().min(1).max(60)).min(1).max(10),
+  cta: linkSchema,
+  /** The recommended plan. Takes the accent fill. */
+  highlight: z.boolean().default(false),
+  /** Short label on the highlighted tier, like "Popular". */
+  badge: z.string().max(16).optional(),
+});
 
+const base = z.object({
+  eyebrow: z.string().max(24).optional(),
+  heading: z.string().min(1).max(90),
+  blurb: z.string().max(240).optional(),
+  billing: z.object({
+    /** Names the switch for screen readers. */
+    label: z.string().min(1).max(40),
+    monthly: z.string().min(1).max(24),
+    annual: z.string().min(1).max(24),
+    /** Shown on the annual option, like "−20%". */
+    saveNote: z.string().max(12).optional(),
+    currency: z.string().min(1).max(3),
+    /** After the price, like "/ month". */
+    perMonth: z.string().min(1).max(16),
+    billedMonthly: z.string().min(1).max(40),
+    /** Must contain {total}, which becomes the currency and the yearly figure. */
+    billedAnnually: z.string().min(1).max(40),
+  }),
+  tiers: z.array(tierSchema).min(2).max(4),
+});
+
+/**
+ * The yearly line is a template rather than a prefix and a suffix, so the sentence
+ * stays one editable string in whatever order a language needs it. Checked here
+ * because a template that has lost its placeholder does not fail — it quietly
+ * prints a billing line with no amount in it.
+ */
+const content = base.refine((value) => value.billing.billedAnnually.includes("{total}"), {
+  message: "The yearly billing line needs {total}",
+  path: ["billing", "billedAnnually"],
+});
+
+type Content = z.infer<typeof content>;
+
+const variants = {
+  columns: {
+    label: "Columns",
+    hint: "A maximum. Narrow frames still collapse.",
+    options: [2, 3],
+    default: 3,
+  },
+  tone: { label: "Tone", options: ["cream", "plain"], default: "cream" },
+} as const;
+
+// Static strings: Tailwind scans source and never sees an interpolated class.
+const COLUMN_CLASS: Record<number, string> = {
+  2: "@xl:grid-cols-2",
+  3: "@xl:grid-cols-3",
+};
+
+function Pricing({ content: c, variant, headingLevel = 2 }: BlockProps<Content, typeof variants>) {
   return (
-    <div className="@container bg-cream px-5 py-12 @xl:px-8 @xl:py-16">
+    <div
+      className={cn(
+        "@container px-5 py-12 @xl:px-8 @xl:py-16",
+        variant.tone === "cream" ? "bg-cream" : "bg-paper",
+      )}
+    >
       <div className="mx-auto max-w-5xl">
         <div className="text-center">
-          <Badge variant="outline">Pricing</Badge>
-          <h2 className="mt-4 font-display text-3xl leading-tight @xl:text-4xl">
-            Simple plans, no surprises
-          </h2>
-          <p className="mx-auto mt-4 max-w-md text-[0.95rem] leading-relaxed text-muted">
-            Every plan includes the full component library. You pay for projects and support, not
-            for features.
-          </p>
+          {c.eyebrow && <Badge variant="outline">{c.eyebrow}</Badge>}
+          <BlockHeading
+            level={headingLevel}
+            className={cn(
+              "font-display text-3xl leading-tight @xl:text-4xl",
+              c.eyebrow && "mt-4",
+            )}
+          >
+            {c.heading}
+          </BlockHeading>
+          {c.blurb && (
+            <p className="mx-auto mt-4 max-w-md text-[0.95rem] leading-relaxed text-muted">
+              {c.blurb}
+            </p>
+          )}
         </div>
 
-        {/* Real state, real price change — a segmented control rather than a
-            toggle switch so the saving is legible at a glance. */}
-        <div
-          role="group"
-          aria-label="Billing period"
-          className="mx-auto mt-8 flex w-fit items-center gap-1 rounded-sm border-2 border-ink bg-paper p-1"
-        >
-          {(
-            [
-              { label: "Monthly", value: false },
-              { label: "Annual", value: true },
-            ] as const
-          ).map((option) => (
-            <button
-              key={option.label}
-              type="button"
-              onClick={() => setAnnual(option.value)}
-              aria-pressed={annual === option.value}
-              className={cn(
-                "rounded-xs px-4 py-1.5 text-sm font-semibold transition-colors",
-                annual === option.value ? "bg-ink text-cream" : "text-muted hover:text-ink",
-              )}
-            >
-              {option.label}
-              {option.value ? <span className="ml-1.5 text-xs">−20%</span> : null}
-            </button>
-          ))}
-        </div>
-
-        <ul className="mt-9 grid gap-4 @xl:grid-cols-3">
-          {tiers.map((tier) => (
-            <li key={tier.name}>
-              <div
-                className={cn(
-                  "flex h-full flex-col rounded-3xl border-2 border-ink p-6",
-                  tier.highlight ? "bg-lime" : "bg-paper",
-                )}
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <h3 className="font-display text-xl">{tier.name}</h3>
-                  {tier.highlight ? (
-                    <Badge variant="ink" size="sm">
-                      Popular
-                    </Badge>
-                  ) : null}
-                </div>
-
-                <p className="mt-3 text-sm leading-relaxed text-ink/70">{tier.blurb}</p>
-
-                <p className="mt-6 flex items-baseline gap-1.5">
-                  <span className="opsz-lg font-display text-4xl font-bold tracking-[-0.02em]">
-                    £{annual ? tier.annual : tier.monthly}
-                  </span>
-                  <span className="text-sm text-ink/75">/ month</span>
-                </p>
-                {annual ? (
-                  <p className="mt-1 font-mono text-[0.7rem] uppercase tracking-[0.1em] text-ink/75">
-                    billed £{tier.annual * 12} yearly
-                  </p>
-                ) : (
-                  <p className="mt-1 font-mono text-[0.7rem] uppercase tracking-[0.1em] text-ink/75">
-                    billed monthly
-                  </p>
-                )}
-
-                <ul className="mt-6 flex flex-1 flex-col gap-2.5">
-                  {tier.features.map((feature) => (
-                    <li key={feature} className="flex items-start gap-2.5 text-sm">
-                      <Check className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
-
-                <Button
-                  variant={tier.highlight ? "primary" : "outline"}
-                  className="mt-7 w-full"
-                  type="button"
-                >
-                  {tier.cta}
-                </Button>
-              </div>
-            </li>
-          ))}
-        </ul>
+        <PricingTiers
+          tiers={c.tiers}
+          columnClass={COLUMN_CLASS[variant.columns as number]}
+          labels={{
+            switchLabel: c.billing.label,
+            monthly: c.billing.monthly,
+            annual: c.billing.annual,
+            saveNote: c.billing.saveNote,
+            currency: c.billing.currency,
+            perMonth: c.billing.perMonth,
+            billedMonthly: c.billing.billedMonthly,
+            billedAnnually: c.billing.billedAnnually,
+          }}
+        />
       </div>
     </div>
   );
 }
+
+export const pricingBlock = defineBlock({
+  id: "saas-pricing",
+  name: "Pricing table",
+  summary: "Tiers with a monthly and annual price, and one plan recommended.",
+  kits: ["saas"],
+  content,
+  variants,
+  Component: Pricing,
+  defaults: {
+    eyebrow: "Pricing",
+    heading: "Simple plans, no surprises",
+    blurb:
+      "Every plan includes the full component library. You pay for projects and support, not for features.",
+    billing: {
+      label: "Billing period",
+      monthly: "Monthly",
+      annual: "Annual",
+      saveNote: "−20%",
+      currency: "£",
+      perMonth: "/ month",
+      billedMonthly: "billed monthly",
+      billedAnnually: "billed {total} yearly",
+    },
+    tiers: [
+      {
+        name: "Starter",
+        monthly: 19,
+        annual: 15,
+        blurb: "For a single site and one editor.",
+        features: ["1 project", "Preview deploys", "Community support", "Core block library"],
+        cta: { label: "Start a trial", href: "#start" },
+        highlight: false,
+      },
+      {
+        name: "Studio",
+        monthly: 49,
+        annual: 39,
+        blurb: "For agencies running several clients at once.",
+        features: [
+          "10 projects",
+          "Custom design tokens",
+          "Priority support",
+          "Full block library",
+          "Client review links",
+        ],
+        cta: { label: "Start a trial", href: "#start" },
+        highlight: true,
+        badge: "Popular",
+      },
+      {
+        name: "Enterprise",
+        monthly: 129,
+        annual: 105,
+        blurb: "For teams with procurement and an SLA.",
+        features: [
+          "Unlimited projects",
+          "SSO & audit log",
+          "Dedicated engineer",
+          "99.9% uptime SLA",
+        ],
+        cta: { label: "Talk to sales", href: "#start" },
+        highlight: false,
+      },
+    ],
+  } satisfies Content,
+});
+
+export type { Content as PricingContent };
+
+/** Bound to its defaults for the block workbench. See render.tsx. */
+export const PricingBlock = withDefaults(pricingBlock);
