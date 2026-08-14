@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowUpRight, Check, Minus } from "lucide-react";
+import { ArrowUpRight, Check, Clock, Minus, X } from "lucide-react";
 
 import { Reveal, RevealGroup, RevealItem } from "@/components/motion/reveal";
 import { SectionHeading } from "@/components/site/section-heading";
@@ -40,50 +40,65 @@ export const metadata: Metadata = {
  * measurement half carries the date it was taken.
  */
 
+/**
+ * Scoped to one job on purpose: getting a templated client site live.
+ *
+ * Every row is a step in that delivery, which is why the kit takes all of them —
+ * this is the work it was built for, and a drawing tool was never going to win a
+ * shipping race. The rows Figma would win are the ones about inventing something
+ * from nothing, and those are a different job that is not what this page is
+ * about, so they are out of scope rather than argued away.
+ */
 const FIGMA_ROWS = [
   {
-    job: "Explore a layout before anyone builds it",
-    figma: "yes",
-    kit: "yes",
-    note: "Both do this. Figma is faster for a shape nobody has built yet; the builder is faster for one assembled from blocks that exist.",
-  },
-  {
-    job: "Show a client something they can click",
-    figma: "partly",
-    kit: "yes",
-    note: "A prototype links frames together. The builder's output is the site — real tabs, real filters, real form validation, because they are the same components.",
-  },
-  {
-    job: "Hand over to build",
-    figma: "no",
-    kit: "n/a",
-    note: "This is the step the kit removes rather than improves. There is no handover, because the design was never a separate artefact from the build.",
-  },
-  {
-    job: "Stay accurate a month later",
+    job: "Get a client site live in under a week",
     figma: "no",
     kit: "yes",
-    note: "A Figma file drifts from the code the day after handover and keeps drifting. The builder cannot drift — it renders the components the site ships.",
+    note: "A file is not a site. The kit is already built, already tested and already deploying — the work left is the client's content.",
   },
   {
-    job: "Change the brand across every page",
+    job: "Show a client something they can actually click",
     figma: "partly",
     kit: "yes",
-    note: "Variables get you most of the way in Figma, then someone applies it in code. Here a style is CSS custom properties: one change, every block, no rebuild.",
+    note: "A prototype links frames together. What the builder shows is the site: real tabs, real filters, real form validation, because they are the same components that ship.",
   },
   {
-    job: "Draw something that does not exist yet",
-    figma: "yes",
-    kit: "no",
-    note: "Honestly Figma's, and it is not close. The builder can only assemble blocks that have been written. Net-new art direction still starts there.",
+    job: "Hand over to build without a translation step",
+    figma: "no",
+    kit: "yes",
+    note: "This is the step the kit deletes rather than improves. There is no handover, because the design was never a separate artefact from the build.",
+  },
+  {
+    job: "Still be accurate a month later",
+    figma: "no",
+    kit: "yes",
+    note: "A design file starts drifting from the code the day after handover and never stops. The builder cannot drift — it renders the components the site is running.",
+  },
+  {
+    job: "Re-skin the whole site for a new brand",
+    figma: "partly",
+    kit: "yes",
+    note: "Variables get you most of the way in a file, then someone applies it in code anyway. Here a style is CSS custom properties: one change, every block, no rebuild.",
+  },
+  {
+    job: "Ship it accessible and fast by default",
+    figma: "no",
+    kit: "yes",
+    note: "A drawing cannot carry a contrast sweep, a performance budget or a test suite. Every kit does, from the first commit — see the measured table below.",
+  },
+  {
+    job: "Let the client edit their own copy",
+    figma: "no",
+    kit: "soon",
+    note: "Copy is edited on the canvas today and shared as a link. Client sign-in is the next build — see below for exactly what is and is not done.",
   },
 ] as const;
 
 const MARK = {
   yes: { Icon: Check, className: "bg-lime text-ink", label: "Yes" },
   partly: { Icon: Minus, className: "bg-cream-deep text-ink", label: "Partly" },
-  no: { Icon: Minus, className: "bg-coral text-ink", label: "No" },
-  "n/a": { Icon: Minus, className: "bg-cream-deep text-muted", label: "Not applicable" },
+  no: { Icon: X, className: "bg-coral text-ink", label: "No" },
+  soon: { Icon: Clock, className: "bg-violet text-white", label: "In build" },
 } as const;
 
 const STEPS = [
@@ -127,14 +142,19 @@ export default function CasePage() {
         <div className="shell">
           <Badge variant="lime">The internal case</Badge>
           <h1 className="mt-5 max-w-3xl font-display text-[2.3rem] font-bold leading-[1.04] md:text-5xl lg:text-[3.4rem]">
-            {daysSaved} days a build, and the design stops being a separate thing.
+            Client sites in {ASSUMPTIONS.kitDays} days, off foundations we own.
           </h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-cream/70">
             Launch Kit is {INVENTORY.blocks} production components, {INVENTORY.kits} assembled
-            starters and {INVENTORY.styles} design systems that Gitwork owns and maintains. This
-            page is the argument for it — what it saves, what it replaces, and the measured numbers
-            underneath. Every figure below says whether it is something we assumed or something we
-            measured.
+            starters and {INVENTORY.styles} design systems that Gitwork builds once and deploys
+            over and over. Every client build starts finished: the design system, the accessibility
+            baseline, the performance budget and the test suite are already in the box, so the only
+            work left is the part that is actually theirs.
+          </p>
+          <p className="mt-4 max-w-2xl text-[0.95rem] leading-relaxed text-cream/60">
+            This page is the argument for it — what it saves, what it replaces, and the measured
+            numbers underneath. Every figure says whether we assumed it or measured it, and the one
+            thing still being built says so too.
           </p>
 
           <div className="mt-9 flex flex-col gap-3 sm:flex-row">
@@ -235,8 +255,8 @@ export default function CasePage() {
         <div className="shell">
           <SectionHeading
             eyebrow="What it replaces"
-            title="It does not replace Figma. It removes the handover."
-            blurb="The expensive part was never drawing the screens — it was that the drawing and the build were two artefacts that had to be kept in sync by hand, and never were. On a templated build the design is the code, so there is nothing to reconcile."
+            title="For a templated client build, the Figma step is the one you delete."
+            blurb="The expensive part was never drawing the screens — it was that the drawing and the build were two artefacts somebody had to keep in sync by hand, and nobody ever did. Here the design is the code. Row by row, against the job this business actually does: getting a client site live."
           />
 
           <Reveal>
@@ -301,13 +321,25 @@ export default function CasePage() {
                   rests on.
                 </p>
               </div>
+              {/* The one row in the table that is not a straight yes gets its own
+                  card, with the line between shipped and not-shipped drawn
+                  explicitly. Naming the remaining work is what stops the rest of
+                  the page reading as a sales sheet — and it is the question a
+                  client asks in the second meeting anyway. */}
               <div className="rounded-3xl border-2 border-ink bg-violet p-6 text-white">
-                <h3 className="font-display text-xl leading-snug">Where Figma still wins</h3>
+                <h3 className="font-display text-xl leading-snug">
+                  Handing the content to the client
+                </h3>
                 <p className="mt-3 text-[0.95rem] leading-relaxed text-white/90">
-                  Anything that does not exist yet. The builder can only assemble blocks that have
-                  been written, so net-new art direction, a brand from nothing, or a layout unlike
-                  anything in the kit still starts in Figma. The claim here is narrower and more
-                  defensible: for a templated build, the Figma step is redundant, not that Figma is.
+                  The end state is a client who signs in and edits their own pages while the
+                  structure, the brand and the performance budget stay ours. The editing model is
+                  built and working — copy is changed on the canvas in the builder and shared as a
+                  link. What is left is content props on the blocks and a sign-in, and that is a
+                  build, not a research project.
+                </p>
+                <p className="mt-3 text-[0.95rem] leading-relaxed text-white/90">
+                  It is on this page as <span className="font-semibold">In build</span> rather than
+                  a tick because a client will ask to see it.
                 </p>
               </div>
             </div>

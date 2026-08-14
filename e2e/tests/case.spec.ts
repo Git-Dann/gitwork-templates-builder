@@ -60,17 +60,27 @@ test.describe("the case page", () => {
     expect(shown).toBe(Math.round(((bespoke - kit) / bespoke) * 100));
   });
 
-  test("is honest about where Figma still wins", async ({ page }) => {
+  test("does not tick the thing that is not built", async ({ page }) => {
     await page.goto("/case");
     await page.waitForTimeout(1200);
 
-    // A comparison table where the home team wins every row is an advert, and a
-    // reader discounts the whole thing. One row has to go the other way.
-    await expect(page.getByRole("heading", { name: /Where Figma still wins/ })).toBeVisible();
-    // exact, because getByText is a case-insensitive substring match and "No"
-    // otherwise also matches the "does not exist" in the row's own heading.
-    const row = page.getByRole("row").filter({ hasText: /Draw something that does not exist yet/ });
-    await expect(row.getByText("No", { exact: true })).toBeVisible();
+    // The comparison is scoped to shipping a templated client build, which the
+    // kit wins outright — so the guard that matters here is the opposite of the
+    // usual one. Client content editing is NOT built: the blocks hold their copy
+    // in module constants and there is no sign-in. That row must read "In build"
+    // and never "Yes". It is the row a client asks to see, and a tick on it is
+    // the one claim on this page that could be called out in a meeting.
+    //
+    // exact, because getByText does case-insensitive substring matching.
+    const row = page.getByRole("row").filter({ hasText: /Let the client edit their own copy/ });
+    await expect(row.getByText("In build", { exact: true })).toBeVisible();
+    await expect(row.getByText("Yes", { exact: true })).toHaveCount(0);
+
+    // And the page states what is actually left, rather than only labelling it.
+    await expect(
+      page.getByRole("heading", { name: /Handing the content to the client/ }),
+    ).toBeVisible();
+    await expect(page.getByText(/content props on the blocks and a sign-in/)).toBeVisible();
   });
 
   test("has no WCAG A/AA violations", async ({ page }) => {
