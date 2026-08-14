@@ -3,7 +3,7 @@ import { z } from "zod";
 import { BlockHeading } from "@/components/blocks/heading";
 import { withDefaults } from "@/components/blocks/render";
 import { Badge } from "@/components/ui/badge";
-import { defineBlock, type BlockProps } from "@/lib/blocks/types";
+import { avatarTint, defineBlock, type AvatarTint, type BlockProps } from "@/lib/blocks/types";
 import { cn } from "@/lib/utils";
 
 /**
@@ -14,17 +14,11 @@ import { cn } from "@/lib/utils";
  * initials stay legible at any size. Quotes are illustrative and labelled as
  * such in the demo gallery.
  *
- * `tint` is a closed set, and each option pairs a background with the text
- * colour that passes on it. Violet needs white and the other three need ink;
- * splitting those into two fields would let a client pick the pairing that fails
- * and see nothing wrong with it.
- *
  * The tint is per-quote, which is why it lives in content rather than in a
  * variant: a variant is one answer for the whole block, and the point of the
- * wall is that the four avatars differ.
+ * wall is that the four avatars differ. The set is shared with the speaker
+ * cards — see `avatarTint` for why a tint is one field and not two.
  */
-
-const tints = ["lime", "sky", "coral", "violet"] as const;
 
 const content = z.object({
   eyebrow: z.string().max(24).optional(),
@@ -35,7 +29,7 @@ const content = z.object({
         quote: z.string().min(1).max(280),
         name: z.string().min(1).max(60),
         role: z.string().min(1).max(80),
-        tint: z.enum(tints).default("lime"),
+        tint: avatarTint.default("lime"),
       }),
     )
     .min(2)
@@ -55,11 +49,12 @@ const variants = {
 } as const;
 
 // Background and text colour together, because the two are one decision.
-const TINT_CLASS: Record<(typeof tints)[number], string> = {
+const TINT_CLASS: Record<AvatarTint, string> = {
   lime: "bg-lime text-ink",
   sky: "bg-sky text-ink",
   coral: "bg-coral text-ink",
   violet: "bg-violet text-white",
+  cream: "bg-cream-deep text-ink",
 };
 
 // Static strings: an interpolated grid-cols-N compiles to nothing.

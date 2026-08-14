@@ -184,6 +184,22 @@ export const iconName = z.enum(ICON_NAMES);
 export type IconName = (typeof ICON_NAMES)[number];
 
 /**
+ * The tint behind an initials avatar, for the blocks that draw people as
+ * initials rather than photographs — no image requests, nothing to commission,
+ * and no stock faces standing in for people who do not exist.
+ *
+ * A name rather than a class, and a name rather than a background and a text
+ * colour as two fields: violet needs white on it where the rest need ink, and
+ * two fields would let a client assemble the pairing that fails contrast and see
+ * nothing wrong with it. Each block maps these to a background and a foreground
+ * together.
+ */
+export const AVATAR_TINTS = ["lime", "sky", "coral", "violet", "cream"] as const;
+
+export const avatarTint = z.enum(AVATAR_TINTS);
+export type AvatarTint = (typeof AVATAR_TINTS)[number];
+
+/**
  * How a wordmark is set, for the blocks that draw client names in type because
  * a demo has no logo files to fetch. Closed for the same reason icons are:
  * content that can name a class can name any class.

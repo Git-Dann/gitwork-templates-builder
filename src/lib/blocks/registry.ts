@@ -1,3 +1,5 @@
+import { faqBlock } from "@/components/blocks/marketing/faq-block";
+import { speakersBlock } from "@/components/blocks/marketing/speakers-block";
 import { sponsorsBlock } from "@/components/blocks/marketing/sponsors-block";
 import { statsBandBlock } from "@/components/blocks/marketing/stats-band-block";
 import { testimonialWallBlock } from "@/components/blocks/marketing/testimonial-wall-block";
@@ -35,6 +37,8 @@ export const blockDefinitions = [
   caseStudyHeaderBlock,
   processBlock,
   testimonialWallBlock,
+  speakersBlock,
+  faqBlock,
 ] as const satisfies readonly AnyBlockDefinition[];
 
 export type BlockDefinitionId = (typeof blockDefinitions)[number]["id"];
