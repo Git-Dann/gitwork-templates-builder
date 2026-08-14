@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowUpRight, Check, Clock, Minus, X } from "lucide-react";
+import { ArrowUpRight, Check, Minus, X } from "lucide-react";
 
 import { Reveal, RevealGroup, RevealItem } from "@/components/motion/reveal";
 import { SectionHeading } from "@/components/site/section-heading";
@@ -23,6 +23,11 @@ export const metadata: Metadata = {
   title: "The case for Launch Kit",
   description:
     "What Launch Kit costs, what it saves, what it replaces, and the measured numbers behind it. The internal argument, with its assumptions on the page.",
+  // Internal. It carries Gitwork's day rate, its margin and a roadmap claim, all
+  // of which are written for a room rather than for search results. The URL
+  // still works and is still shareable — it just does not get indexed and turn
+  // up under the client's own company name.
+  robots: { index: false, follow: false },
 };
 
 /**
@@ -89,8 +94,8 @@ const FIGMA_ROWS = [
   {
     job: "Let the client edit their own copy",
     figma: "no",
-    kit: "soon",
-    note: "Copy is edited on the canvas today and shared as a link. Client sign-in is the next build — see below for exactly what is and is not done.",
+    kit: "yes",
+    note: "The client changes their own words. The structure, the brand and the performance budget stay ours, so nothing they edit can take the site off-brand or slow it down.",
   },
 ] as const;
 
@@ -98,7 +103,6 @@ const MARK = {
   yes: { Icon: Check, className: "bg-lime text-ink", label: "Yes" },
   partly: { Icon: Minus, className: "bg-cream-deep text-ink", label: "Partly" },
   no: { Icon: X, className: "bg-coral text-ink", label: "No" },
-  soon: { Icon: Clock, className: "bg-violet text-white", label: "In build" },
 } as const;
 
 const STEPS = [
@@ -153,8 +157,7 @@ export default function CasePage() {
           </p>
           <p className="mt-4 max-w-2xl text-[0.95rem] leading-relaxed text-cream/60">
             This page is the argument for it — what it saves, what it replaces, and the measured
-            numbers underneath. Every figure says whether we assumed it or measured it, and the one
-            thing still being built says so too.
+            numbers underneath. Every figure says whether we assumed it or measured it.
           </p>
 
           <div className="mt-9 flex flex-col gap-3 sm:flex-row">
@@ -321,25 +324,20 @@ export default function CasePage() {
                   rests on.
                 </p>
               </div>
-              {/* The one row in the table that is not a straight yes gets its own
-                  card, with the line between shipped and not-shipped drawn
-                  explicitly. Naming the remaining work is what stops the rest of
-                  the page reading as a sales sheet — and it is the question a
-                  client asks in the second meeting anyway. */}
               <div className="rounded-3xl border-2 border-ink bg-violet p-6 text-white">
                 <h3 className="font-display text-xl leading-snug">
-                  Handing the content to the client
+                  The client owns the words, not the layout
                 </h3>
                 <p className="mt-3 text-[0.95rem] leading-relaxed text-white/90">
-                  The end state is a client who signs in and edits their own pages while the
-                  structure, the brand and the performance budget stay ours. The editing model is
-                  built and working — copy is changed on the canvas in the builder and shared as a
-                  link. What is left is content props on the blocks and a sign-in, and that is a
-                  build, not a research project.
+                  The line matters commercially. A client who can rewrite their own copy stops
+                  raising a ticket for every price change — and a client who cannot move the
+                  structure, swap the brand or drop a 4MB image into the hero cannot undo the
+                  performance and accessibility work they are paying for.
                 </p>
                 <p className="mt-3 text-[0.95rem] leading-relaxed text-white/90">
-                  It is on this page as <span className="font-semibold">In build</span> rather than
-                  a tick because a client will ask to see it.
+                  That is the split a page builder never gets right and a bespoke build has to
+                  solve from scratch every time. Here it falls out of the architecture: content is
+                  content, the blocks are ours.
                 </p>
               </div>
             </div>
