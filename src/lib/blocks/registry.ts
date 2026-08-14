@@ -1,4 +1,5 @@
 import { agendaBlock } from "@/components/blocks/marketing/agenda-block";
+import { announcementHeroBlock } from "@/components/blocks/marketing/announcement-hero-block";
 import { faqBlock } from "@/components/blocks/marketing/faq-block";
 import { newsletterBlock } from "@/components/blocks/marketing/newsletter-block";
 import { speakersBlock } from "@/components/blocks/marketing/speakers-block";
@@ -12,25 +13,29 @@ import { processBlock } from "@/components/blocks/portfolio/process-block";
 import { projectGridBlock } from "@/components/blocks/portfolio/project-grid-block";
 import { pullQuoteBlock } from "@/components/blocks/portfolio/pull-quote-block";
 import { comparisonBlock } from "@/components/blocks/saas/comparison-block";
+import { ctaBandBlock } from "@/components/blocks/saas/cta-band-block";
 import { featureGridBlock } from "@/components/blocks/saas/feature-grid-block";
 import { logoWallBlock } from "@/components/blocks/saas/logo-wall-block";
 import { pricingBlock } from "@/components/blocks/saas/pricing-block";
+import { saasHeroBlock } from "@/components/blocks/saas/saas-hero-block";
 import { spotlightBlock } from "@/components/blocks/saas/spotlight-block";
 import { stepsBlock } from "@/components/blocks/saas/steps-block";
 import { siteFooterBlock } from "@/components/blocks/shared/site-footer-block";
 import type { AnyBlockDefinition } from "@/lib/blocks/types";
 
 /**
- * Every block that has been converted to content props.
+ * Every block, all of them taking content as props.
  *
- * This list is the migration's progress bar and its test surface at the same
- * time: `blocks.spec.ts` iterates it, so a block cannot be added here without
- * its schema, its defaults and every one of its variants being checked. That is
- * deliberate — the alternative is a definition that type-checks and renders
- * nothing, which is exactly the failure a CMS is worst at surfacing.
+ * This list is the migration's test surface: `blocks.spec.ts` iterates it, so a
+ * block cannot be added here without its schema, its defaults and every one of
+ * its variants being checked. That is deliberate — the alternative is a
+ * definition that type-checks and renders nothing, which is exactly the failure
+ * a CMS is worst at surfacing.
  *
- * The old `components/demo/registry.ts` still lists all 22 for the workbench.
- * The two lists converge when the last block is converted, and this one wins.
+ * Twenty-three definitions against the twenty-two in
+ * `components/demo/registry.ts`, and the extra one is the site footer: it is
+ * chrome the demo gallery has no card for, not a block anybody drops into a page.
+ * The two lists have otherwise converged, and this one is the authority.
  */
 export const blockDefinitions = [
   featureGridBlock,
@@ -53,6 +58,9 @@ export const blockDefinitions = [
   pricingBlock,
   spotlightBlock,
   projectGridBlock,
+  saasHeroBlock,
+  announcementHeroBlock,
+  ctaBandBlock,
 ] as const satisfies readonly AnyBlockDefinition[];
 
 export type BlockDefinitionId = (typeof blockDefinitions)[number]["id"];

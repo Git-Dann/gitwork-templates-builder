@@ -23,18 +23,18 @@ export default function SaasPreviewPage() {
     <KitSite
       site={site}
       blocks={{
-        // Both CTA blocks have somewhere real to go on this page: the pricing
-        // section, which is also where the header's CTA points.
-        "saas-hero": ({ headingLevel }) => (
-          <SaasHeroBlock headingLevel={headingLevel} primaryHref="#pricing" />
-        ),
+        // The CTA destinations are content now rather than props from this page,
+        // because a signup URL belongs to the client and not to the page the block
+        // is dropped on. The defaults point at this page's own pricing and
+        // comparison sections, which is where they pointed from here.
+        "saas-hero": SaasHeroBlock,
         "saas-logos": LogoWallBlock,
         "saas-features": FeatureGridBlock,
         "saas-spotlight": SpotlightBlock,
         "saas-steps": StepsBlock,
         "saas-pricing": PricingBlock,
         "saas-comparison": ComparisonBlock,
-        "saas-cta": () => <CtaBandBlock primaryHref="#pricing" secondaryHref="#compare" />,
+        "saas-cta": CtaBandBlock,
       }}
     />
   );

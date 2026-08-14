@@ -23,10 +23,9 @@ export default function MarketingPreviewPage() {
     <KitSite
       site={site}
       blocks={{
-        // "See the line-up" has a line-up to go to on this page.
-        "marketing-announcement": ({ headingLevel }) => (
-          <AnnouncementHeroBlock headingLevel={headingLevel} lineupHref="#agenda" />
-        ),
+        // "See the line-up" carries its own destination in content now. The
+        // default is this page's agenda, which is where it pointed from here.
+        "marketing-announcement": AnnouncementHeroBlock,
         "marketing-stats": StatsBandBlock,
         "marketing-speakers": SpeakersBlock,
         "marketing-agenda": AgendaBlock,

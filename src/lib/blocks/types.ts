@@ -244,4 +244,31 @@ export const linkSchema = z.object({
   href: hrefSchema,
 });
 
+/**
+ * A call to action: either it goes somewhere, or it says what it would do.
+ *
+ * The schema refuses one that does neither, which puts the "nothing pretends to
+ * work" rule somewhere it cannot be forgotten. The three hero and sign-off blocks
+ * all have a CTA with no honest destination — no demo sells a conference ticket or
+ * plays a tour that was never filmed — and the choice used to be between a link to
+ * nowhere and a button that visibly does nothing. Both read as broken the moment
+ * somebody presses one in front of a client.
+ *
+ * So a CTA with a destination renders as a link, and one without renders as a
+ * control that explains itself when pressed. Content decides which by what it
+ * provides, and cannot provide neither.
+ */
+export const ctaSchema = z
+  .object({
+    label: z.string().min(1).max(40),
+    href: hrefSchema.optional(),
+    /** Shown when there is no href. One or two sentences, in the client's voice. */
+    wouldDo: z.string().min(1).max(320).optional(),
+  })
+  .refine((cta) => Boolean(cta.href) || Boolean(cta.wouldDo), {
+    message: "A call to action needs either a destination or an explanation of what it would do",
+  });
+
+export type BlockCta = z.infer<typeof ctaSchema>;
+
 export type BlockLink = z.infer<typeof linkSchema>;

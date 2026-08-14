@@ -66,14 +66,19 @@ it before committing so the diff is only your work.
 
 ---
 
-## The work: finish milestone 1
+## Milestone 1 is done
 
-**5 of 22 blocks take content props. Convert the rest.** The contract is proven
-and unchanged; this is repetition against five worked examples.
+**All 23 block definitions take content props, and all 23 are registered.** The
+count is 23 rather than the 22 in `components/demo/registry.ts` because the site
+footer is chrome with no gallery card, not a block anyone drops into a page.
 
-Read one converted block end to end before starting —
-`src/components/blocks/saas/feature-grid-block.tsx` is the reference — then
-follow it exactly.
+At the last full run: **153 passed, 29 skipped, 0 failed**, with `npm run build`
+at zero warnings and `tsc --noEmit` and `npm run lint` clean. The 29 skips are
+the suite's own viewport and motion guards, unchanged from before this work.
+
+Milestone 2 is the next thing — see the end of this file. What follows is kept
+because it is how a block gets added or reworked, not just how they were
+converted.
 
 ### The loop, per block
 
@@ -94,17 +99,40 @@ follow it exactly.
    `npx playwright test blocks.spec.ts`.
 8. Commit. One commit per block, or one per small batch.
 
-### Order — easiest first, shapes already solved
+### What the conversions settled
 
-`steps`, `sponsors`, `availability`, `case-study-header`, `process`,
-`testimonial-wall`, `speakers`, `faq`, `agenda`, `comparison`, `pricing`,
-`spotlight`, `project-grid`, `contact`, `newsletter`.
+Three decisions came up repeatedly and are now precedent rather than open
+questions:
 
-Then the three that need one extra decision: **`saas-hero`,
-`marketing-announcement` and `cta-band` take `primaryHref`/`secondaryHref` as
-embedding props today.** Those should become `linkSchema` fields in *content* —
-on a real client site the CTA destination is the client's to set. Check the
-`/preview/*` pages for call sites when you change them.
+**A CTA's destination is content, not an embedding prop.** The hero and sign-off
+blocks took `primaryHref`/`secondaryHref` from the page. That was the wrong owner:
+the page is ours and the signup is the client's. They are `ctaSchema` fields now —
+and `ctaSchema` will not accept a CTA that has neither a destination nor an
+explanation of what it would do, which is the honesty rule made unbypassable. One
+with an href renders as a link; one without renders as a control that says so when
+pressed. `CtaButton` picks.
+
+**Copy that looks structural is still copy.** Filter labels, form placeholders,
+validation messages, the sr-only word behind a tick, the nouns in a count line.
+A block that can be re-worded everywhere except its controls ends up half
+translated. Where a sentence has a number in the middle of it, the field is a
+template carrying a named placeholder — `"billed {total} yearly"`, `"Showing
+{shown} of {total} projects"` — and a refinement checks the placeholder is still
+there, because a template that has lost one prints a line with no number in it
+rather than failing.
+
+**An illustration is not content.** The spotlight's bar chart, the hero's deploy
+panel, the project thumbnails' gradients. Nobody authors those in a form, so the
+block names one from a closed set and keeps the drawing in the component — the
+arrangement icons already have. The copy *beside* an illustration is content, and
+that is the half a client wants.
+
+**Validate shape, not just type.** Two bugs the type system cannot see: a table
+row with the wrong number of cells (drop a column and every row shifts one place,
+which reads as an answer), and an item whose category is not one of the declared
+ones (reachable under "All" and by no filter, which reads as a broken filter). Both
+are `.refine` now. If a block has two lists that have to correspond, say so in the
+schema.
 
 ---
 
@@ -186,9 +214,13 @@ skipped, say so plainly with the output. Never claim a count you have not run.
 
 ## After milestone 1
 
-Milestone 2 is database and auth, and it does **not** depend on the remaining
-conversions, so it can run as a second thread. `docs/PRODUCT-BRIEF.md` §4 has the
-schema and §5 has the security model.
+Milestone 2 is database and auth. `docs/PRODUCT-BRIEF.md` §4 has the schema and
+§5 has the security model.
+
+With every block now carrying a Zod schema, the editor's form can be generated
+from `blockDefinitions` rather than hand-written per block — that is the payoff
+the indirection was for, and it is worth checking before anyone starts writing
+twenty-three forms.
 
 Read §5 before writing a single query. One rule carries it: nothing touches the
 database except scoped accessors that take the session, and tenant isolation is
