@@ -45,4 +45,5 @@ export const nav = [
   { href: "/demo#sites", label: "Demo sites", menu: "demo-sites" },
   { href: "/demo#blocks", label: "Live blocks" },
   { href: "/builder", label: "Builder" },
+  { href: "/case", label: "The case" },
 ] as const;

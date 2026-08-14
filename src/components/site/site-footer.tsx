@@ -20,6 +20,7 @@ const columns = [
       { label: "How it works", href: "/#how" },
       { label: "Live blocks", href: "/demo#blocks" },
       { label: "Builder (beta)", href: "/builder" },
+      { label: "The case for it", href: "/case" },
     ],
   },
 ] as const;

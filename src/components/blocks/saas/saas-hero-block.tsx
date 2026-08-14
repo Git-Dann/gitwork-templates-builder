@@ -1,5 +1,6 @@
 import { ArrowRight, Play } from "lucide-react";
 
+import { DemoActionButton } from "@/components/blocks/demo-action-button";
 import { BlockHeading, type HeadingLevel } from "@/components/blocks/heading";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -57,15 +58,25 @@ export function SaasHeroBlock({
                 </a>
               </Button>
             ) : (
-              <Button variant="lime" size="lg" type="button">
+              <DemoActionButton
+                variant="lime"
+                size="lg"
+                wouldDo="Sign-up, on the client’s own auth. Shown on its own the block has no page to send you to; on the assembled site this scrolls to the pricing table."
+                icon={<ArrowRight aria-hidden="true" />}
+              >
                 Start building
-                <ArrowRight aria-hidden="true" />
-              </Button>
+              </DemoActionButton>
             )}
-            <Button variant="outlineLight" size="lg" type="button">
-              <Play aria-hidden="true" />
+            {/* There is no tour to play, so the button says that when pressed
+                rather than sitting inert — the same answer Add to Figma gives. */}
+            <DemoActionButton
+              variant="outlineLight"
+              size="lg"
+              wouldDo="Opens the product tour — a real recording on a real build. Nothing has been filmed for an invented company, so there is no video to play here."
+              icon={<Play aria-hidden="true" />}
+            >
               Watch the 2-min tour
-            </Button>
+            </DemoActionButton>
           </div>
 
           <dl className="mt-10 grid grid-cols-3 gap-4 border-t border-ink-line pt-6">

@@ -1,5 +1,6 @@
 import { CalendarDays, MapPin } from "lucide-react";
 
+import { DemoActionButton } from "@/components/blocks/demo-action-button";
 import { BlockHeading, type HeadingLevel } from "@/components/blocks/heading";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -60,21 +61,29 @@ export function AnnouncementHeroBlock({
         </dl>
 
         <div className="mt-9 flex flex-col items-center justify-center gap-3 @sm:flex-row">
-          <Button variant="primary" size="lg" type="button">
+          {/* No demo can sell a ticket, so this one says so when you press it
+              rather than sitting inert. "See the line-up" is different — where
+              the host page has an agenda, it can genuinely take you there, and a
+              link that works beats an explanation every time. */}
+          <DemoActionButton
+            variant="primary"
+            size="lg"
+            wouldDo="This goes to the client’s ticketing — Stripe, Eventbrite, Tito — with the real price and the real remaining count. It needs their account, so it is not wired up on a demo."
+          >
             Get a ticket — £95
-          </Button>
-          {/* The ticket CTA stays a button: no demo can sell a ticket, and a
-              button that visibly does nothing is more honest than a link that
-              looks like it goes somewhere. "See the line-up" is different — where
-              the host page has an agenda, it can genuinely take you there. */}
+          </DemoActionButton>
           {lineupHref ? (
             <Button asChild variant="outline" size="lg">
               <a href={lineupHref}>See the line-up</a>
             </Button>
           ) : (
-            <Button variant="outline" size="lg" type="button">
+            <DemoActionButton
+              variant="outline"
+              size="lg"
+              wouldDo="On the assembled site this scrolls to the agenda. Shown on its own, the block has no agenda underneath it to scroll to."
+            >
               See the line-up
-            </Button>
+            </DemoActionButton>
           )}
         </div>
 

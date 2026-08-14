@@ -99,6 +99,7 @@ const TAGS = {
   div: motion.div,
   section: motion.section,
   ul: motion.ul,
+  ol: motion.ol,
   li: motion.li,
   span: motion.span,
 };
