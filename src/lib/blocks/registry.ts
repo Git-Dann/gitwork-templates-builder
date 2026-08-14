@@ -1,0 +1,40 @@
+import { featureGridBlock } from "@/components/blocks/saas/feature-grid-block";
+import { siteFooterBlock } from "@/components/blocks/shared/site-footer-block";
+import type { AnyBlockDefinition } from "@/lib/blocks/types";
+
+/**
+ * Every block that has been converted to content props.
+ *
+ * This list is the migration's progress bar and its test surface at the same
+ * time: `blocks.spec.ts` iterates it, so a block cannot be added here without
+ * its schema, its defaults and every one of its variants being checked. That is
+ * deliberate — the alternative is a definition that type-checks and renders
+ * nothing, which is exactly the failure a CMS is worst at surfacing.
+ *
+ * The old `components/demo/registry.ts` still lists all 22 for the workbench.
+ * The two lists converge when the last block is converted, and this one wins.
+ */
+export const blockDefinitions = [
+  featureGridBlock,
+  siteFooterBlock,
+] as const satisfies readonly AnyBlockDefinition[];
+
+export type BlockDefinitionId = (typeof blockDefinitions)[number]["id"];
+
+export function definitionById(id: string): AnyBlockDefinition | undefined {
+  return blockDefinitions.find((block) => block.id === id);
+}
+
+/** Every combination of every variant axis, for tests and for the editor's preview. */
+export function variantCombinations(
+  definition: AnyBlockDefinition,
+): Record<string, string | number>[] {
+  const axes = Object.entries(definition.variants);
+  if (!axes.length) return [{}];
+
+  return axes.reduce<Record<string, string | number>[]>(
+    (acc, [key, axis]) =>
+      acc.flatMap((partial) => axis.options.map((option) => ({ ...partial, [key]: option }))),
+    [{}],
+  );
+}
