@@ -41,9 +41,7 @@ export const site = {
  * everywhere the menu is not rendered.
  */
 export const nav = [
-  { href: "/#how", label: "How it works" },
   { href: "/demo#sites", label: "Demo sites", menu: "demo-sites" },
-  { href: "/demo#blocks", label: "Live blocks" },
+  { href: "/demo#blocks", label: "Blocks" },
   { href: "/builder", label: "Builder" },
-  { href: "/case", label: "The case" },
 ] as const;

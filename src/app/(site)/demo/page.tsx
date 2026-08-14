@@ -106,18 +106,18 @@ export default function DemoPage() {
       <section className="border-t-2 border-ink bg-lime py-16 md:py-20">
         <div className="shell max-w-2xl text-center">
           <h2 className="font-display text-3xl leading-tight text-ink md:text-4xl">
-            Seen enough? The kits are in the internal template repo.
+            This is the workbench, not the product.
           </h2>
           <p className="mt-4 text-[0.95rem] leading-relaxed text-ink/75">
-            Clone one, replace the content files, point it at a Vercel project. The blocks above
-            come with it.
+            These pages exist so the blocks can be built and checked in isolation. What a client
+            signs into is the platform, and it is being built alongside them.
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Button asChild variant="primary" size="lg">
-              <Link href="/#how">See the three steps</Link>
+              <Link href="/builder">Open the builder</Link>
             </Button>
             <Button asChild variant="outline" size="lg">
-              <Link href="/#why">Why we built it</Link>
+              <Link href="/">The platform front door</Link>
             </Button>
           </div>
         </div>

@@ -14,7 +14,7 @@ import { expect, test } from "@playwright/test";
  * page the header appears on, every entry in the main nav must change either the
  * URL or the scroll position.
  */
-const PAGES = ["/", "/demo"];
+const PAGES = ["/demo"];
 
 test.describe("main navigation", () => {
   test.skip(({ viewport }) => (viewport?.width ?? 0) < 1024, "the inline row is lg and up");
@@ -69,7 +69,7 @@ test.describe("main navigation", () => {
     await page.waitForTimeout(1200);
 
     const nav = page.getByRole("navigation", { name: "Main" });
-    await nav.getByRole("link", { name: "Live blocks" }).click();
+    await nav.getByRole("link", { name: "Blocks" }).click();
     await page.waitForTimeout(1200);
 
     // The gallery heading is on screen, and below the sticky header rather than
@@ -87,7 +87,7 @@ test("the phone menu lists the demo sites, and every link in it is real", async 
 }) => {
   test.skip((viewport?.width ?? 0) >= 1024, "the sheet is below lg");
 
-  await page.goto("/");
+  await page.goto("/demo");
   await page.waitForTimeout(1200);
   await page.getByRole("button", { name: "Open menu" }).click();
   await page.waitForTimeout(600);

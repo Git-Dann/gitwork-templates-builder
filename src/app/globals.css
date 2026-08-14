@@ -29,6 +29,49 @@
   --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 
+  /* -------------------------------------------------------------------------
+     Gitwork brand — the platform's own colours, and fixed.
+
+     Two token sets live in this file and the difference between them is load
+     bearing, so it is worth being explicit.
+
+     Everything above is the *client theme*. It is what the blocks are written
+     against and what a tenant's design system overwrites, which is the whole
+     mechanism behind restyling a site without touching a component.
+
+     Everything below is *Gitwork*. It dresses the platform's own chrome — the
+     sign-in, the dashboard, the editor furniture, the admin — and it must never
+     be themed, because a client's purple recolouring our admin is a bug that
+     looks like a feature until someone screenshots it.
+
+     The `gw-` prefix is what keeps them apart, and it reads at the call site:
+     `bg-gw-ink` is ours, `bg-ink` is the client's. If you are writing a
+     component and cannot say which of the two it is, it is in the wrong folder.
+
+     Values are transcribed from docs/BRAND.md §1.1 and are not ours to adjust.
+     "Washed out colour means someone edited the CSS."
+  ------------------------------------------------------------------------- */
+  --color-gw-ink: #0c0c18;
+  --color-gw-paper: #f2ede4;
+  --color-gw-signal: #6b52ff;
+  --color-gw-text: #1a1a1e;
+  --color-gw-muted: #6b6b6b;
+  --color-gw-warm: #eae5dc;
+  --color-gw-white: #ffffff;
+
+  /* Derived, for dark surfaces only. */
+  --color-gw-ink-muted: rgb(242 237 228 / 0.62);
+  --color-gw-ink-rule: rgb(242 237 228 / 0.16);
+  --color-gw-paper-rule: rgb(12 12 24 / 0.12);
+
+  /* Brand faces. Fraunces display, Inter body and UI, JetBrains Mono for
+     labels. Playfair Display Italic is numerals only — steps, i. ii. iii. —
+     and nothing else, which is why it is named for the job and not the face. */
+  --font-gw-display: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-gw-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-gw-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --font-gw-numeral: var(--font-playfair), ui-serif, Georgia, serif;
+
   /* Sharp by design. Tailwind's whole named radius scale is redefined here
      rather than swept through every component, so `rounded-3xl` on a card
      resolves to 4px. Corners are a hairline off square — enough to stop them

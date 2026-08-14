@@ -13,7 +13,7 @@ import { expect, test } from "@playwright/test";
 test("the mobile menu opens centred, with no jump from the corner", async ({ page, viewport }) => {
   test.skip((viewport?.width ?? 0) > 900, "the burger menu is mobile-only");
 
-  await page.goto("/");
+  await page.goto("/demo");
   await page.waitForTimeout(1000);
   await page.getByRole("button", { name: "Open menu" }).click();
 
@@ -43,7 +43,7 @@ test("the mobile menu opens centred, with no jump from the corner", async ({ pag
 });
 
 test("the page canvas matches the footer, so overscroll shows no light band", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/demo");
 
   // iOS paints the canvas in the rubber-band area past either end of the page.
   // If body's cream propagates there, scrolling past the ink footer shows a

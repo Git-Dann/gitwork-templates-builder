@@ -98,7 +98,42 @@ code, more combinations, one component to fix when something breaks, and an
 editor where choosing a look is a dropdown rather than scrolling a list nobody
 reads to the bottom of. The target is depth per block, not length of list.
 
-### 2.5 Build a thin spine first
+### 2.5 Two design systems, and they never touch
+
+`docs/BRAND.md` is the Gitwork design system and it governs everything we own:
+sign-in, dashboard, editor furniture, admin. Client sites are governed by the
+client's own system, which is the whole point of importing one.
+
+Those are two token sets in `globals.css`, kept apart by a prefix:
+
+| Prefix | Whose | Themed? |
+| --- | --- | --- |
+| `--color-*`, `bg-ink`, `font-display` | The client's | Yes — per tenant |
+| `--color-gw-*`, `bg-gw-ink`, `font-gw-body` | Gitwork's | Never |
+
+It reads at the call site, which is the point: `bg-gw-ink` is ours, `bg-ink` is
+theirs. If you cannot say which a component is, it is in the wrong folder.
+Without this split a client's accent eventually recolours our admin, and that
+is a bug that looks like a feature until somebody screenshots it.
+
+Two things from the brand that bind the product and are easy to miss:
+
+- **The logo is always a placed asset.** Never set "Gitwork." in a font, never
+  recolour the purple dot, never reconstruct the artwork. The files are not in
+  the repo yet, so `<GitworkMark>` renders a visible placeholder rather than an
+  approximation — see `public/brand/README.md`. A placeholder gets replaced; a
+  good-enough approximation ships.
+- **One purple accent per page. Never two.** Asserted in `sign-in.spec.ts`, and
+  worth asserting on every screen that gets one.
+
+The parts of `BRAND.md` that do *not* transfer are the document rules: §3 page
+structure, §6 render pipeline, and "never write new CSS" in §7. Those describe a
+1000×1414 print artefact rendered by screenshot. What transfers is the palette,
+the four families and their roles, the web type scale, the component detail, the
+logo rules and the voice — including **no em dashes** and UK spelling in
+everything a user reads.
+
+### 2.6 Build a thin spine first
 
 One kit, a handful of blocks, auth, editing, publishing, one real site live —
 working end to end — before widening the library. The content model is the thing

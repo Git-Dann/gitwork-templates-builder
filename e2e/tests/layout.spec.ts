@@ -87,25 +87,3 @@ for (const path of PAGES) {
     expect(errors).toEqual([]);
   });
 }
-
-test("the marketing page renders every section", async ({ page }) => {
-  await page.goto("/");
-  for (const heading of [
-    /Stop rebuilding/,
-    /Three kits/,
-    /over and over/,
-    /No archaeology/,
-    /What it has done/,
-    /already built/,
-  ]) {
-    await expect(page.getByRole("heading", { name: heading })).toBeVisible();
-  }
-});
-
-test("placeholder content stays labelled as placeholder", async ({ page }) => {
-  await page.goto("/");
-  // The traction figures are invented; if that label ever disappears, the page
-  // starts making claims it cannot support.
-  await expect(page.getByText("Placeholder data")).toBeVisible();
-  await expect(page.getByText("Placeholder client names")).toBeVisible();
-});

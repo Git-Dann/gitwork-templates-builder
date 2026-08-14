@@ -16,11 +16,9 @@ const columns = [
   {
     heading: "Site",
     links: [
-      { label: "Why Launch Kit", href: "/#why" },
-      { label: "How it works", href: "/#how" },
-      { label: "Live blocks", href: "/demo#blocks" },
-      { label: "Builder (beta)", href: "/builder" },
-      { label: "The case for it", href: "/case" },
+      { label: "Blocks", href: "/demo#blocks" },
+      { label: "Builder", href: "/builder" },
+      { label: "Sign in", href: "/" },
     ],
   },
 ] as const;

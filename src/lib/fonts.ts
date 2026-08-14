@@ -56,19 +56,29 @@ export const jetbrains = JetBrains_Mono({
   preload: false,
 });
 
-/* ---------------------------------------------------------------------------
-   Style-preset faces. Loaded, not preloaded — see the note at the top.
---------------------------------------------------------------------------- */
-
-/** Product-SaaS grotesque. Carries both display and body in the dark style. */
+/**
+ * Gitwork's own body and UI face, per docs/BRAND.md §1.2 — so it is preloaded
+ * rather than deferred like the other preset faces below it. Every screen a
+ * signed-in user sees is set in this, which puts it on the critical path.
+ *
+ * It doubles as the Deep Product style preset's face for client sites. Same
+ * file either way, so the platform's preload is a straight win there.
+ */
 export const inter = Inter({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-inter",
-  preload: false,
 });
 
-/** High-contrast editorial serif — the warm style's display face. */
+/* ---------------------------------------------------------------------------
+   Style-preset faces. Loaded, not preloaded — see the note at the top.
+--------------------------------------------------------------------------- */
+
+/**
+ * The warm style's display face for client sites, and Gitwork's step numerals
+ * (i. ii. iii.) and nothing else — the brand is emphatic about that. Not
+ * preloaded: numerals are decorative and below the fold wherever they appear.
+ */
 export const playfair = Playfair_Display({
   subsets: ["latin"],
   display: "swap",

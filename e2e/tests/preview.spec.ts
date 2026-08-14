@@ -150,11 +150,9 @@ test("reduced motion leaves every section of a demo site visible", async ({ page
   expect(hidden).toBe(0);
 });
 
-test("the demo pages are reachable from the marketing page and the gallery", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("link", { name: /Walk through a demo site/i }).click();
-  await expect(page).toHaveURL(/\/preview\/saas$/);
-
+test("the demo pages are reachable from the gallery", async ({ page }) => {
+  // The marketing page's route into these is gone with the marketing page. The
+  // gallery cards are the remaining way in, and the one a workbench needs.
   await page.goto("/demo");
   await page.getByRole("link", { name: /Open the demo site/i }).first().click();
   await expect(page).toHaveURL(/\/preview\/(saas|portfolio|marketing)$/);
