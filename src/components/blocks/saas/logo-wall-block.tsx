@@ -1,7 +1,12 @@
 import { z } from "zod";
 
 import { withDefaults } from "@/components/blocks/render";
-import { defineBlock, type BlockProps } from "@/lib/blocks/types";
+import {
+  defineBlock,
+  wordmarkTreatment,
+  type BlockProps,
+  type WordmarkTreatment,
+} from "@/lib/blocks/types";
 import { cn } from "@/lib/utils";
 
 /**
@@ -14,10 +19,10 @@ import { cn } from "@/lib/utils";
  *
  * `treatment` is a closed set rather than a class string, because content that
  * can name a class can name any class, and a client would be handed a CSS API
- * by accident. Six options is enough to make a row look varied.
+ * by accident. Six options is enough to make a row look varied. The set is
+ * shared with the sponsor tiers; the class map below is not, because this block
+ * sizes every mark alike and that one sizes by rank.
  */
-
-const treatments = ["serif", "mono", "italic", "lowercase", "tracked", "sans"] as const;
 
 const content = z.object({
   eyebrow: z.string().max(40).optional(),
@@ -25,7 +30,7 @@ const content = z.object({
     .array(
       z.object({
         name: z.string().min(1).max(28),
-        treatment: z.enum(treatments).default("sans"),
+        treatment: wordmarkTreatment.default("sans"),
       }),
     )
     .min(2)
@@ -46,7 +51,7 @@ const variants = {
   frame: { label: "Frame", options: ["boxed", "plain"], default: "boxed" },
 } as const;
 
-const TREATMENT_CLASS: Record<(typeof treatments)[number], string> = {
+const TREATMENT_CLASS: Record<WordmarkTreatment, string> = {
   serif: "font-display text-xl font-bold tracking-tight",
   mono: "font-mono text-base tracking-[0.24em]",
   italic: "font-display text-xl italic",

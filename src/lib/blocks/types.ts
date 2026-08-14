@@ -183,6 +183,27 @@ export const ICON_NAMES = [
 export const iconName = z.enum(ICON_NAMES);
 export type IconName = (typeof ICON_NAMES)[number];
 
+/**
+ * How a wordmark is set, for the blocks that draw client names in type because
+ * a demo has no logo files to fetch. Closed for the same reason icons are:
+ * content that can name a class can name any class.
+ *
+ * The names describe the typeface treatment only, never the size. The two blocks
+ * that use it size their marks differently — the logo wall uniformly, the
+ * sponsor tiers by rank — so each keeps its own class map over these names.
+ */
+export const WORDMARK_TREATMENTS = [
+  "serif",
+  "mono",
+  "italic",
+  "lowercase",
+  "tracked",
+  "sans",
+] as const;
+
+export const wordmarkTreatment = z.enum(WORDMARK_TREATMENTS);
+export type WordmarkTreatment = (typeof WORDMARK_TREATMENTS)[number];
+
 /** A link the client controls. Internal path or absolute URL, never javascript:. */
 export const linkSchema = z.object({
   label: z.string().min(1).max(40),

@@ -1,7 +1,10 @@
+import { sponsorsBlock } from "@/components/blocks/marketing/sponsors-block";
 import { statsBandBlock } from "@/components/blocks/marketing/stats-band-block";
+import { availabilityBlock } from "@/components/blocks/portfolio/availability-block";
 import { pullQuoteBlock } from "@/components/blocks/portfolio/pull-quote-block";
 import { featureGridBlock } from "@/components/blocks/saas/feature-grid-block";
 import { logoWallBlock } from "@/components/blocks/saas/logo-wall-block";
+import { stepsBlock } from "@/components/blocks/saas/steps-block";
 import { siteFooterBlock } from "@/components/blocks/shared/site-footer-block";
 import type { AnyBlockDefinition } from "@/lib/blocks/types";
 
@@ -23,6 +26,9 @@ export const blockDefinitions = [
   siteFooterBlock,
   statsBandBlock,
   pullQuoteBlock,
+  stepsBlock,
+  sponsorsBlock,
+  availabilityBlock,
 ] as const satisfies readonly AnyBlockDefinition[];
 
 export type BlockDefinitionId = (typeof blockDefinitions)[number]["id"];
