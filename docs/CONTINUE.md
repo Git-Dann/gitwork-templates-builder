@@ -34,10 +34,23 @@ In a sandboxed container the server needs detaching or the shell takes it with
 it, and a stale one holds the port:
 
 ```bash
-pgrep -f next-server | xargs -r kill; sleep 2
-(setsid npx next start -p 3000 > /tmp/next.log 2>&1 < /dev/null &); sleep 11
+pkill -f "next[-]server"; sleep 2
+(setsid npx next start -p 3000 > "$SCRATCH/next.log" 2>&1 < /dev/null &); sleep 12
 curl -s -o /dev/null -w "%{http_code}\n" --noproxy 127.0.0.1 http://127.0.0.1:3000/blocks
 ```
+
+Three things about those three lines, each of which costs a confusing minute:
+
+- **Bracket the pattern.** `pkill -f next-server` matches the shell running the
+  command, because that string is in its own command line, so the shell kills
+  itself and the whole step dies with status 144 before starting anything.
+  `next[-]server` matches the server and not the pattern.
+- **`/tmp` is not writable.** Redirect the log somewhere in the session's
+  scratchpad, or the server starts with nowhere to report why it did not.
+- **The working directory persists between shell calls.** A `cd e2e` earlier in
+  the session is still in effect, and `next start` from there fails with "Could
+  not find a production build in the '.next' directory" while pointing at
+  nothing that is actually wrong. Use absolute paths.
 
 Tests run against a server you started, with the preinstalled browser:
 
@@ -119,6 +132,23 @@ Use a static lookup map. Every converted block has one.
 **Closed enums, never class strings, in content.** Content that can name a class
 can name any class, and you will have handed a client a CSS API by accident. Same
 reason icons are an enum and a lookup map rather than a dynamic import.
+
+**A block definition cannot live in a `"use client"` file.** The registry reads
+`content`, `variants` and `defaults` off the definition *on the server*, and a
+client module's exports arrive there as reference proxies whose properties cannot
+be read. Leaving `"use client"` at the top and adding `defineBlock` below it
+type-checks, lints, compiles, and then fails prerendering `/blocks` with
+`TypeError: Cannot convert undefined or null to object` — naming neither the
+block nor the boundary. So an interactive block is two files: the definition and
+the server-rendered copy in `<name>-block.tsx`, and the interactive part as a
+client island beside it taking plain data props. `faq-block.tsx` plus
+`faq-accordion.tsx` is the worked example. The block ships less as a result,
+because the headings and the copy stay on the server.
+
+**Ids in a client island come from `useId`.** The harness renders every block
+once per variant combination, so a hardcoded `faq-panel-0` that was fine on a
+page with one instance becomes four `aria-controls` attributes pointing at the
+same id.
 
 **Contrast is measured, never eyeballed.** 4.25 and 4.5 look identical. Two
 pairings in the brand palette already fail and cannot be fixed by changing a hex

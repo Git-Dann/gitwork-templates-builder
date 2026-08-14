@@ -1,140 +1,163 @@
-"use client";
+import { z } from "zod";
 
-import * as React from "react";
-import { Send } from "lucide-react";
-
-import { LottieIcon, preloadLottie } from "@/components/motion/lottie-icon";
-import { SuccessStill } from "@/components/motion/lottie-fallbacks";
+import { BlockHeading } from "@/components/blocks/heading";
+import { NewsletterForm } from "@/components/blocks/marketing/newsletter-form";
+import { withDefaults } from "@/components/blocks/render";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { defineBlock, type BlockProps } from "@/lib/blocks/types";
+import { cn } from "@/lib/utils";
 
 /**
  * Marketing · Newsletter capture.
  *
- * The validation and the success state are real: the form checks the address,
- * shows an inline error tied to the input with aria-describedby, and on success
- * plays the tick Lottie once. What it deliberately does not do is pretend to
- * subscribe anyone — there is no backend on this demo, and the confirmation copy
- * says so rather than implying an email is on its way.
+ * The definition and the copy; the form is a client island in
+ * newsletter-form.tsx, which is where the reasoning about the split lives.
+ *
+ * The success copy is content rather than a string in the form, which is the
+ * point worth keeping: this block validates an address and sends nothing, and
+ * saying so is the client's sentence to write. A confirmation baked into the
+ * component is one nobody edits when a real mailing list arrives, and "check your
+ * inbox" for an email that will never come is the exact failure the honesty rule
+ * exists to prevent.
  */
-type State = { status: "idle" | "error" | "done"; message?: string };
 
-export function NewsletterBlock() {
-  const [email, setEmail] = React.useState("");
-  const [state, setState] = React.useState<State>({ status: "idle" });
-  const [playCount, setPlayCount] = React.useState(0);
+const content = z.object({
+  eyebrow: z.string().max(24).optional(),
+  heading: z.string().min(1).max(90),
+  blurb: z.string().max(240).optional(),
+  form: z.object({
+    label: z.string().min(1).max(40),
+    placeholder: z.string().min(1).max(40),
+    submit: z.string().min(1).max(24),
+    /** Under the field, always visible. Says what the form really does. */
+    disclaimer: z.string().min(1).max(160),
+  }),
+  errors: z.object({
+    empty: z.string().min(1).max(120),
+    invalid: z.string().min(1).max(120),
+  }),
+  success: z.object({
+    title: z.string().min(1).max(40),
+    /** Shown under the address. Must not claim anything was sent. */
+    body: z.string().min(1).max(240),
+    retry: z.string().min(1).max(24),
+  }),
+});
 
-  function onSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const value = email.trim();
+type Content = z.infer<typeof content>;
 
-    if (!value) {
-      setState({ status: "error", message: "Enter an email address to continue." });
-      return;
-    }
-    // Deliberately loose: enough to catch a typo, not enough to reject a valid
-    // but unusual address.
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value)) {
-      setState({ status: "error", message: "That doesn’t look like an email address." });
-      return;
-    }
+const variants = {
+  tone: { label: "Tone", options: ["violet", "ink"], default: "violet" },
+  layout: {
+    label: "Layout",
+    hint: "Form beside the copy, or under it.",
+    options: ["beside", "under"],
+    default: "beside",
+  },
+} as const;
 
-    setState({ status: "done" });
-    setPlayCount((n) => n + 1);
-  }
+function Newsletter({
+  content: c,
+  variant,
+  headingLevel = 2,
+}: BlockProps<Content, typeof variants>) {
+  const onViolet = variant.tone === "violet";
 
   return (
-    <div className="@container bg-violet px-5 py-12 text-white @xl:px-8 @xl:py-16">
-      <div className="mx-auto grid max-w-4xl items-center gap-9 @3xl:grid-cols-[1.1fr_0.9fr]">
+    // Both tones are pairings already measured elsewhere in the palette: white
+    // on violet as the block shipped, cream on ink as the figures band uses. The
+    // text colour rides with the background rather than sitting in the base
+    // class, so neither can be changed without the other.
+    <div
+      className={cn(
+        "@container px-5 py-12 @xl:px-8 @xl:py-16",
+        onViolet ? "bg-violet text-white" : "on-ink grain bg-ink text-cream",
+      )}
+    >
+      <div
+        className={cn(
+          "mx-auto grid max-w-4xl items-center gap-9",
+          variant.layout === "beside" && "@3xl:grid-cols-[1.1fr_0.9fr]",
+        )}
+      >
         <div>
-          <Badge variant="outlineLight" className="border-white/55 text-white">
-            Monthly, not weekly
-          </Badge>
-          <h2 className="mt-5 font-display text-3xl leading-tight @xl:text-4xl">
-            One email a month about building faster
-          </h2>
-          <p className="mt-4 max-w-md text-[0.95rem] leading-relaxed text-white">
-            What we shipped, what broke, and the bits of the process worth stealing. No sequences,
-            no webinars.
-          </p>
+          {c.eyebrow && (
+            <Badge
+              variant="outlineLight"
+              className={cn(onViolet && "border-white/55 text-white")}
+            >
+              {c.eyebrow}
+            </Badge>
+          )}
+          <BlockHeading
+            level={headingLevel}
+            className={cn(
+              "font-display text-3xl leading-tight @xl:text-4xl",
+              c.eyebrow && "mt-5",
+            )}
+          >
+            {c.heading}
+          </BlockHeading>
+          {/* No text colour of its own: it inherits the tone's, so the two
+              cannot drift apart. */}
+          {c.blurb && (
+            <p className="mt-4 max-w-md text-[0.95rem] leading-relaxed">{c.blurb}</p>
+          )}
         </div>
 
         <div className="rounded-3xl border-2 border-ink bg-cream p-6 text-ink">
-          {state.status === "done" ? (
-            <div className="flex flex-col items-center py-2 text-center">
-              <div className="size-24">
-                {/* Plays once per submission — the one animation on the site
-                    that confirms an action rather than decorating one. */}
-                <LottieIcon
-                  src="/lottie/success.json"
-                  mode="trigger"
-                  playKey={playCount}
-                  fallback={<SuccessStill />}
-                />
-              </div>
-              <p className="mt-3 font-display text-xl">Validated, not subscribed</p>
-              <p className="mt-2 text-sm leading-relaxed text-muted">
-                <span className="font-semibold text-ink">{email}</span> passed validation. This is a
-                demo block with no mailing list behind it, so nothing was sent.
-              </p>
-              <Button
-                variant="outline"
-                size="sm"
-                className="mt-5"
-                type="button"
-                onClick={() => {
-                  setState({ status: "idle" });
-                  setEmail("");
-                }}
-              >
-                Try another address
-              </Button>
-            </div>
-          ) : (
-            <form onSubmit={onSubmit} noValidate>
-              <label htmlFor="newsletter-email" className="font-display text-lg">
-                Get the next one
-              </label>
-              <div className="mt-3 flex flex-col gap-3 @xl:flex-row">
-                <input
-                  id="newsletter-email"
-                  name="email"
-                  type="email"
-                  autoComplete="email"
-                  placeholder="you@studio.com"
-                  value={email}
-                  // Warm the tick animation the moment someone starts filling
-                  // this in, so the success state plays immediately instead of
-                  // waiting on lottie-web. Nobody who ignores the form pays.
-                  onFocus={() => preloadLottie("/lottie/success.json")}
-                  onChange={(event) => {
-                    setEmail(event.target.value);
-                    if (state.status === "error") setState({ status: "idle" });
-                  }}
-                  aria-invalid={state.status === "error"}
-                  aria-describedby={state.status === "error" ? "newsletter-error" : undefined}
-                  className="min-w-0 flex-1 rounded-sm border-2 border-ink bg-paper px-4 py-2.5 text-[0.95rem] placeholder:text-muted/70"
-                />
-                <Button variant="primary" type="submit">
-                  Subscribe
-                  <Send aria-hidden="true" />
-                </Button>
-              </div>
-
-              <p
-                id="newsletter-error"
-                role="alert"
-                className="mt-3 min-h-5 text-sm font-semibold text-coral-deep"
-              >
-                {state.status === "error" ? state.message : ""}
-              </p>
-              <p className="mt-1 text-xs leading-relaxed text-muted">
-                Demo block — the address is validated in the browser and never sent anywhere.
-              </p>
-            </form>
-          )}
+          <NewsletterForm
+            labels={{
+              formLabel: c.form.label,
+              placeholder: c.form.placeholder,
+              submit: c.form.submit,
+              disclaimer: c.form.disclaimer,
+              emptyError: c.errors.empty,
+              invalidError: c.errors.invalid,
+              successTitle: c.success.title,
+              successBody: c.success.body,
+              retry: c.success.retry,
+            }}
+          />
         </div>
       </div>
     </div>
   );
 }
+
+export const newsletterBlock = defineBlock({
+  id: "marketing-newsletter",
+  name: "Newsletter capture",
+  summary: "An email field that validates properly and says what it does with the address.",
+  kits: ["marketing"],
+  content,
+  variants,
+  Component: Newsletter,
+  defaults: {
+    eyebrow: "Monthly, not weekly",
+    heading: "One email a month about building faster",
+    blurb:
+      "What we shipped, what broke, and the bits of the process worth stealing. No sequences, no webinars.",
+    form: {
+      label: "Get the next one",
+      placeholder: "you@studio.com",
+      submit: "Subscribe",
+      disclaimer:
+        "Demo block — the address is validated in the browser and never sent anywhere.",
+    },
+    errors: {
+      empty: "Enter an email address to continue.",
+      invalid: "That doesn’t look like an email address.",
+    },
+    success: {
+      title: "Validated, not subscribed",
+      body: "That address passed validation. This is a demo block with no mailing list behind it, so nothing was sent.",
+      retry: "Try another address",
+    },
+  } satisfies Content,
+});
+
+export type { Content as NewsletterContent };
+
+/** Bound to its defaults for the block workbench. See render.tsx. */
+export const NewsletterBlock = withDefaults(newsletterBlock);

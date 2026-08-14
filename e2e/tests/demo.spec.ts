@@ -65,12 +65,22 @@ test("the newsletter block validates, then confirms without overclaiming", async
   await page.goto("/demo");
   await page.getByRole("tab", { name: /Marketing/ }).click();
 
-  const email = page.locator("#newsletter-email");
+  const email = page.getByLabel("Get the next one");
   await email.scrollIntoViewIfNeeded();
 
   await email.fill("not-an-email");
   await page.getByRole("button", { name: /^Subscribe/ }).click();
-  await expect(page.locator("#newsletter-error")).toContainText(/doesn’t look like an email/);
+
+  // Found through aria-describedby rather than by a fixed id. The block's ids are
+  // per-instance now, because the harness renders it once per variant and four
+  // copies of #newsletter-email would point every label at the first one. The
+  // association is also the part worth asserting: an error nobody is pointed at
+  // is an error a screen-reader user never hears.
+  const describedBy = await email.getAttribute("aria-describedby");
+  expect(describedBy).toBeTruthy();
+  await expect(page.locator(`[id="${describedBy}"]`)).toContainText(
+    /doesn’t look like an email/,
+  );
 
   await email.fill("dan@gitwork.co.uk");
   await page.getByRole("button", { name: /^Subscribe/ }).click();

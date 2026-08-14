@@ -1,241 +1,195 @@
-"use client";
+import { z } from "zod";
 
-import * as React from "react";
-import { Send } from "lucide-react";
-
-import { LottieIcon, preloadLottie } from "@/components/motion/lottie-icon";
-import { SuccessStill } from "@/components/motion/lottie-fallbacks";
+import { BlockHeading } from "@/components/blocks/heading";
+import { ContactForm } from "@/components/blocks/portfolio/contact-form";
+import { withDefaults } from "@/components/blocks/render";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { defineBlock, type BlockProps } from "@/lib/blocks/types";
+import { cn } from "@/lib/utils";
 
 /**
  * Portfolio · Project enquiry form.
  *
- * Real validation, real error announcement, real success state — and no backend,
- * which the form says on the way in and repeats on the way out. Nothing here
- * implies a message was sent.
+ * The definition and the intro copy; the form is a client island in
+ * contact-form.tsx, which is where the reasoning about the split lives.
  *
- * The budget field is a radio group rather than a select: three options do not
- * need a menu, and radios are what a screen-reader user can arrow through and
- * count.
+ * Every label, placeholder and error message is content. A form is the block a
+ * client is most likely to want re-worded — the budget bands especially, which
+ * are theirs and nobody else's — and one whose validation messages are baked in
+ * is one that answers in our voice instead of theirs.
+ *
+ * The block is fixed to ink rather than offering a tone axis. The metadata list
+ * uses `text-cream/55` and `text-cream/70`, alphas that were measured against
+ * ink; the same alphas on another background are a different ratio and would need
+ * measuring again before they could be offered as a choice.
  */
-type Errors = { name?: string; email?: string; brief?: string };
 
-const budgets = ["£5–10k", "£10–20k", "£20k+"];
+const content = z.object({
+  eyebrow: z.string().max(24).optional(),
+  heading: z.string().min(1).max(90),
+  blurb: z.string().max(280).optional(),
+  meta: z
+    .array(
+      z.object({
+        term: z.string().min(1).max(28),
+        detail: z.string().min(1).max(60),
+      }),
+    )
+    .max(4)
+    .optional(),
+  form: z.object({
+    nameLabel: z.string().min(1).max(30),
+    namePlaceholder: z.string().max(40),
+    emailLabel: z.string().min(1).max(30),
+    emailPlaceholder: z.string().max(40),
+    budgetLegend: z.string().min(1).max(30),
+    /** The client's own bands. Two to five, and the middle one starts selected. */
+    budgets: z.array(z.string().min(1).max(16)).min(2).max(5),
+    briefLabel: z.string().min(1).max(60),
+    briefPlaceholder: z.string().max(160),
+    submit: z.string().min(1).max(24),
+    /** Under the button, always visible. Says what the form really does. */
+    disclaimer: z.string().min(1).max(160),
+  }),
+  errors: z.object({
+    name: z.string().min(1).max(120),
+    email: z.string().min(1).max(120),
+    emailInvalid: z.string().min(1).max(120),
+    brief: z.string().min(1).max(120),
+  }),
+  success: z.object({
+    title: z.string().min(1).max(40),
+    /** Must not claim anything was sent. */
+    body: z.string().min(1).max(240),
+    retry: z.string().min(1).max(24),
+  }),
+});
 
-export function ContactBlock() {
-  const [name, setName] = React.useState("");
-  const [email, setEmail] = React.useState("");
-  const [brief, setBrief] = React.useState("");
-  const [budget, setBudget] = React.useState(budgets[1]);
-  const [errors, setErrors] = React.useState<Errors>({});
-  const [sent, setSent] = React.useState(false);
-  const [playCount, setPlayCount] = React.useState(0);
+type Content = z.infer<typeof content>;
 
-  function onSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const next: Errors = {};
+const variants = {
+  layout: {
+    label: "Layout",
+    hint: "Form beside the copy, or under it.",
+    options: ["beside", "under"],
+    default: "beside",
+  },
+} as const;
 
-    if (!name.trim()) next.name = "Tell me who you are.";
-    if (!email.trim()) next.email = "I need somewhere to reply.";
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) {
-      next.email = "That doesn’t look like an email address.";
-    }
-    if (brief.trim().length < 12) next.brief = "A sentence or two is plenty — just not one word.";
-
-    setErrors(next);
-    if (Object.keys(next).length) return;
-
-    setSent(true);
-    setPlayCount((count) => count + 1);
-  }
-
-  const field =
-    "mt-2 w-full rounded-sm border-2 border-ink bg-paper px-4 py-2.5 text-[0.95rem] text-ink placeholder:text-muted/70";
-
+function Contact({ content: c, variant, headingLevel = 2 }: BlockProps<Content, typeof variants>) {
   return (
     <div className="@container on-ink bg-ink px-5 py-12 text-cream @xl:px-8 @xl:py-16">
-      <div className="mx-auto grid max-w-4xl gap-10 @3xl:grid-cols-[0.9fr_1.1fr]">
+      <div
+        className={cn(
+          "mx-auto grid max-w-4xl gap-10",
+          variant.layout === "beside" && "@3xl:grid-cols-[0.9fr_1.1fr]",
+        )}
+      >
         <div>
-          <Badge variant="outlineLight">Enquiries</Badge>
-          <h2 className="mt-5 font-display text-3xl leading-tight @xl:text-4xl">
-            Tell me what you are trying to fix
-          </h2>
-          <p className="mt-4 max-w-sm text-[0.95rem] leading-relaxed text-cream/70">
-            I reply to everything within two working days, including the ones I turn down — usually
-            with a suggestion of who would be better for it.
-          </p>
-          <dl className="mt-8 space-y-4 border-t border-ink-line pt-6 text-sm">
-            <div>
-              <dt className="font-mono text-[0.62rem] uppercase tracking-[0.12em] text-cream/55">
-                Next availability
-              </dt>
-              <dd className="mt-1 font-semibold">March, two projects</dd>
-            </div>
-            <div>
-              <dt className="font-mono text-[0.62rem] uppercase tracking-[0.12em] text-cream/55">
-                Based in
-              </dt>
-              <dd className="mt-1 font-semibold">Leeds, working anywhere in the UK</dd>
-            </div>
-          </dl>
+          {c.eyebrow && <Badge variant="outlineLight">{c.eyebrow}</Badge>}
+          <BlockHeading
+            level={headingLevel}
+            className={cn(
+              "font-display text-3xl leading-tight @xl:text-4xl",
+              c.eyebrow && "mt-5",
+            )}
+          >
+            {c.heading}
+          </BlockHeading>
+          {c.blurb && (
+            <p className="mt-4 max-w-sm text-[0.95rem] leading-relaxed text-cream/70">
+              {c.blurb}
+            </p>
+          )}
+
+          {c.meta && c.meta.length > 0 && (
+            <dl className="mt-8 space-y-4 border-t border-ink-line pt-6 text-sm">
+              {c.meta.map((item) => (
+                <div key={item.term}>
+                  <dt className="font-mono text-[0.62rem] uppercase tracking-[0.12em] text-cream/55">
+                    {item.term}
+                  </dt>
+                  <dd className="mt-1 font-semibold">{item.detail}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
         </div>
 
         <div className="rounded-3xl border-2 border-ink bg-cream p-6 text-ink">
-          {sent ? (
-            <div className="flex flex-col items-center py-4 text-center">
-              <div className="size-24">
-                <LottieIcon
-                  src="/lottie/success.json"
-                  mode="trigger"
-                  playKey={playCount}
-                  fallback={<SuccessStill />}
-                />
-              </div>
-              <p className="mt-3 font-display text-xl">Validated, not sent</p>
-              <p className="mt-2 max-w-xs text-sm leading-relaxed text-muted">
-                Everything you entered passed validation. This is a demo block with no inbox behind
-                it, so <span className="font-semibold text-ink">{name.trim()}</span>&rsquo;s enquiry
-                went nowhere.
-              </p>
-              <Button
-                variant="outline"
-                className="mt-6"
-                type="button"
-                onClick={() => {
-                  setSent(false);
-                  setName("");
-                  setEmail("");
-                  setBrief("");
-                }}
-              >
-                Fill it in again
-              </Button>
-            </div>
-          ) : (
-            <form onSubmit={onSubmit} noValidate>
-              <div className="grid gap-4 @xl:grid-cols-2">
-                <div>
-                  <label htmlFor="contact-name" className="text-sm font-semibold">
-                    Your name
-                  </label>
-                  <input
-                    id="contact-name"
-                    name="name"
-                    autoComplete="name"
-                    placeholder="Rachel Coombe"
-                    value={name}
-                    onFocus={() => preloadLottie("/lottie/success.json")}
-                    onChange={(event) => {
-                      setName(event.target.value);
-                      if (errors.name) setErrors({ ...errors, name: undefined });
-                    }}
-                    aria-invalid={Boolean(errors.name)}
-                    aria-describedby={errors.name ? "contact-name-error" : undefined}
-                    className={field}
-                  />
-                  <p
-                    id="contact-name-error"
-                    role="alert"
-                    className="mt-1.5 min-h-4 text-xs font-semibold text-coral-deep"
-                  >
-                    {errors.name ?? ""}
-                  </p>
-                </div>
-
-                <div>
-                  <label htmlFor="contact-email" className="text-sm font-semibold">
-                    Email
-                  </label>
-                  <input
-                    id="contact-email"
-                    name="email"
-                    type="email"
-                    autoComplete="email"
-                    placeholder="you@practice.co.uk"
-                    value={email}
-                    onChange={(event) => {
-                      setEmail(event.target.value);
-                      if (errors.email) setErrors({ ...errors, email: undefined });
-                    }}
-                    aria-invalid={Boolean(errors.email)}
-                    aria-describedby={errors.email ? "contact-email-error" : undefined}
-                    className={field}
-                  />
-                  <p
-                    id="contact-email-error"
-                    role="alert"
-                    className="mt-1.5 min-h-4 text-xs font-semibold text-coral-deep"
-                  >
-                    {errors.email ?? ""}
-                  </p>
-                </div>
-              </div>
-
-              <fieldset className="mt-2">
-                <legend className="text-sm font-semibold">Rough budget</legend>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {budgets.map((option) => (
-                    <label
-                      key={option}
-                      className={`cursor-pointer rounded-sm border-2 border-ink px-3.5 py-1.5 text-sm font-semibold transition-colors ${
-                        budget === option
-                          ? "bg-ink text-cream"
-                          : "bg-paper text-muted hover:text-ink"
-                      }`}
-                    >
-                      <input
-                        type="radio"
-                        name="budget"
-                        value={option}
-                        checked={budget === option}
-                        onChange={() => setBudget(option)}
-                        className="sr-only"
-                      />
-                      {option}
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-
-              <div className="mt-5">
-                <label htmlFor="contact-brief" className="text-sm font-semibold">
-                  What are you trying to fix?
-                </label>
-                <textarea
-                  id="contact-brief"
-                  name="brief"
-                  rows={4}
-                  placeholder="We take bookings through a six-step form and lose most people at step three."
-                  value={brief}
-                  onChange={(event) => {
-                    setBrief(event.target.value);
-                    if (errors.brief) setErrors({ ...errors, brief: undefined });
-                  }}
-                  aria-invalid={Boolean(errors.brief)}
-                  aria-describedby={errors.brief ? "contact-brief-error" : undefined}
-                  className={`${field} resize-y`}
-                />
-                <p
-                  id="contact-brief-error"
-                  role="alert"
-                  className="mt-1.5 min-h-4 text-xs font-semibold text-coral-deep"
-                >
-                  {errors.brief ?? ""}
-                </p>
-              </div>
-
-              <Button variant="primary" type="submit" className="mt-3 w-full @xl:w-auto">
-                Send it
-                <Send aria-hidden="true" />
-              </Button>
-              <p className="mt-3 text-xs leading-relaxed text-muted">
-                Demo block — everything is validated in the browser and nothing is sent anywhere.
-              </p>
-            </form>
-          )}
+          <ContactForm
+            labels={{
+              nameLabel: c.form.nameLabel,
+              namePlaceholder: c.form.namePlaceholder,
+              emailLabel: c.form.emailLabel,
+              emailPlaceholder: c.form.emailPlaceholder,
+              budgetLegend: c.form.budgetLegend,
+              budgets: c.form.budgets,
+              briefLabel: c.form.briefLabel,
+              briefPlaceholder: c.form.briefPlaceholder,
+              submit: c.form.submit,
+              disclaimer: c.form.disclaimer,
+              nameError: c.errors.name,
+              emailError: c.errors.email,
+              emailInvalidError: c.errors.emailInvalid,
+              briefError: c.errors.brief,
+              successTitle: c.success.title,
+              successBody: c.success.body,
+              retry: c.success.retry,
+            }}
+          />
         </div>
       </div>
     </div>
   );
 }
+
+export const contactBlock = defineBlock({
+  id: "portfolio-contact",
+  name: "Enquiry form",
+  summary: "Name, email, budget and a brief, validated properly and sent nowhere.",
+  kits: ["portfolio"],
+  content,
+  variants,
+  Component: Contact,
+  defaults: {
+    eyebrow: "Enquiries",
+    heading: "Tell me what you are trying to fix",
+    blurb:
+      "I reply to everything within two working days, including the ones I turn down — usually with a suggestion of who would be better for it.",
+    meta: [
+      { term: "Next availability", detail: "March, two projects" },
+      { term: "Based in", detail: "Leeds, working anywhere in the UK" },
+    ],
+    form: {
+      nameLabel: "Your name",
+      namePlaceholder: "Rachel Coombe",
+      emailLabel: "Email",
+      emailPlaceholder: "you@practice.co.uk",
+      budgetLegend: "Rough budget",
+      budgets: ["£5–10k", "£10–20k", "£20k+"],
+      briefLabel: "What are you trying to fix?",
+      briefPlaceholder:
+        "We take bookings through a six-step form and lose most people at step three.",
+      submit: "Send it",
+      disclaimer:
+        "Demo block — everything is validated in the browser and nothing is sent anywhere.",
+    },
+    errors: {
+      name: "Tell me who you are.",
+      email: "I need somewhere to reply.",
+      emailInvalid: "That doesn’t look like an email address.",
+      brief: "A sentence or two is plenty — just not one word.",
+    },
+    success: {
+      title: "Validated, not sent",
+      body: "Everything you entered passed validation. This is a demo block with no inbox behind it, so the enquiry went nowhere.",
+      retry: "Fill it in again",
+    },
+  } satisfies Content,
+});
+
+export type { Content as ContactContent };
+
+/** Bound to its defaults for the block workbench. See render.tsx. */
+export const ContactBlock = withDefaults(contactBlock);

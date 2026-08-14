@@ -1,10 +1,13 @@
+import { agendaBlock } from "@/components/blocks/marketing/agenda-block";
 import { faqBlock } from "@/components/blocks/marketing/faq-block";
+import { newsletterBlock } from "@/components/blocks/marketing/newsletter-block";
 import { speakersBlock } from "@/components/blocks/marketing/speakers-block";
 import { sponsorsBlock } from "@/components/blocks/marketing/sponsors-block";
 import { statsBandBlock } from "@/components/blocks/marketing/stats-band-block";
 import { testimonialWallBlock } from "@/components/blocks/marketing/testimonial-wall-block";
 import { availabilityBlock } from "@/components/blocks/portfolio/availability-block";
 import { caseStudyHeaderBlock } from "@/components/blocks/portfolio/case-study-header-block";
+import { contactBlock } from "@/components/blocks/portfolio/contact-block";
 import { processBlock } from "@/components/blocks/portfolio/process-block";
 import { pullQuoteBlock } from "@/components/blocks/portfolio/pull-quote-block";
 import { featureGridBlock } from "@/components/blocks/saas/feature-grid-block";
@@ -39,6 +42,9 @@ export const blockDefinitions = [
   testimonialWallBlock,
   speakersBlock,
   faqBlock,
+  agendaBlock,
+  newsletterBlock,
+  contactBlock,
 ] as const satisfies readonly AnyBlockDefinition[];
 
 export type BlockDefinitionId = (typeof blockDefinitions)[number]["id"];
